@@ -1,0 +1,32 @@
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+
+export default function MoodCheckinCard() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>How are you feeling?</CardTitle>
+        <CardDescription>
+          Take a moment to check in with yourself. It only takes a minute.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Link href="/check-in" passHref legacyBehavior>
+          <Button asChild className="w-full sm:w-auto">
+            <a>
+              Start Quick Check-in <ArrowRight className="ml-2" />
+            </a>
+          </Button>
+        </Link>
+      </CardContent>
+    </Card>
+  );
+}

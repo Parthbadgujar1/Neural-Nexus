@@ -1,0 +1,90 @@
+'use client';
+
+import {
+  Bot,
+  Calendar,
+  ClipboardList,
+  Home,
+  LifeBuoy,
+  Settings,
+  Video,
+} from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import {
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarFooter,
+  SidebarGroup,
+} from '@/components/ui/sidebar';
+import { Separator } from '@/components/ui/separator';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+
+const navItems = [
+  { href: '/', label: 'Home', icon: Home },
+  { href: '/check-in', label: 'Check-in', icon: ClipboardList },
+  { href: '/chatbot', label: 'Chatbot', icon: Bot },
+  { href: '/resources', label: 'Resources', icon: Video },
+  { href: '/appointments', label: 'Appointments', icon: Calendar },
+];
+
+export default function AppSidebar() {
+  const pathname = usePathname();
+  const userAvatar = PlaceHolderImages.find((img) => img.id === 'user-avatar');
+
+  return (
+    <div className="flex h-full flex-col">
+      <SidebarHeader>
+        <div className="flex items-center gap-2 p-2">
+          <LifeBuoy className="h-8 w-8 text-primary" />
+          <span className="text-xl font-bold">Mind Bloom</span>
+        </div>
+      </SidebarHeader>
+
+      <div className="flex-1 overflow-y-auto">
+        <SidebarGroup>
+          <SidebarMenu>
+            {navItems.map((item) => (
+              <SidebarMenuItem key={item.href}>
+                <Link href={item.href} legacyBehavior passHref>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={pathname === item.href}
+                    tooltip={item.label}
+                  >
+                    <a>
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </a>
+                  </SidebarMenuButton>
+                </Link>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
+      </div>
+
+      <SidebarFooter className="mt-auto">
+        <Separator className="my-2" />
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <Link href="/settings" legacyBehavior passHref>
+              <SidebarMenuButton asChild isActive={pathname === '/settings'} tooltip="Settings">
+                <a>
+                  <Avatar className="h-7 w-7">
+                    {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt="User Avatar" />}
+                    <AvatarFallback>U</AvatarFallback>
+                  </Avatar>
+                  <span>Jane Doe</span>
+                </a>
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </div>
+  );
+}
