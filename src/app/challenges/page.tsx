@@ -61,7 +61,7 @@ export default function ChallengesPage() {
                     {Math.round(progress)}%
                 </span>
             </div>
-            <Progress value={progress} />
+            <Progress value={progress} className="transition-all" />
           </div>
 
           <div className="space-y-4">
@@ -81,7 +81,7 @@ export default function ChallengesPage() {
                 <label
                   htmlFor={challenge.id}
                   className={`flex-1 text-sm font-medium leading-none transition-all duration-300 ${
-                    completed[challenge.id] ? 'text-muted-foreground line-through' : ''
+                    completed[challenge.id] ? 'text-muted-foreground' : ''
                   }`}
                 >
                   {challenge.label}
