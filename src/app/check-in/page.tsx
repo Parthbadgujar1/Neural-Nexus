@@ -22,19 +22,20 @@ import {
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { moodQuestions, type MoodQuestion } from '@/lib/mood-questions';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2, Sparkles, Info } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
-// Dynamically create the Zod schema from the questions
+// Make all fields optional for partial submissions
 const formSchema = z.object(
   moodQuestions.reduce((acc, q) => {
-    acc[q.id] = z.string({ required_error: 'Please select an option.' });
+    acc[q.id] = z.string().optional();
     return acc;
-  }, {} as Record<string, z.ZodString>)
+  }, {} as Record<string, z.ZodString | z.ZodOptional<z.ZodString>>)
 );
 
 type FormValues = z.infer<typeof formSchema>;
@@ -43,10 +44,11 @@ export default function CheckInPage() {
   const [analysisResult, setAnalysisResult] = useState<AnalyzeMoodOutput | null>(null);
   const [submittedAnswers, setSubmittedAnswers] = useState<FormValues | null>(null);
   const [loading, setLoading] = useState(false);
+  const [isPartial, setIsPartial] = useState(false);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: moodQuestions.reduce((acc, q) => ({ ...acc, [q.id]: '' }), {}),
+    defaultValues: moodQuestions.reduce((acc, q) => ({ ...acc, [q.id]: undefined }), {}),
   });
 
   const onSubmit = async (data: FormValues) => {
@@ -54,11 +56,26 @@ export default function CheckInPage() {
     setAnalysisResult(null);
     setSubmittedAnswers(data);
 
+    let answeredCount = 0;
     const answers = Object.entries(data).reduce((acc, [key, value]) => {
-      const parsedValue = parseInt(value, 10);
-      acc[key] = isNaN(parsedValue) ? 0 : parsedValue;
+      if (value !== undefined) {
+        const parsedValue = parseInt(value, 10);
+        acc[key] = isNaN(parsedValue) ? 0 : parsedValue;
+        answeredCount++;
+      }
       return acc;
     }, {} as Record<string, number>);
+
+    setIsPartial(answeredCount < moodQuestions.length);
+
+    if (Object.keys(answers).length === 0) {
+      setAnalysisResult({
+        triage: 'low',
+        summary: 'It looks like you haven\'t answered any questions yet. Please select at least one answer to see your summary.'
+      });
+      setLoading(false);
+      return;
+    }
 
     try {
       const result = await analyzeMood({ answers });
@@ -89,6 +106,7 @@ export default function CheckInPage() {
   const handleRestart = () => {
     setAnalysisResult(null);
     setSubmittedAnswers(null);
+    setIsPartial(false);
     form.reset();
   }
 
@@ -115,14 +133,40 @@ export default function CheckInPage() {
         </CardHeader>
         <CardContent className="space-y-6">
           <div className={cn("rounded-lg border p-4 text-center", getTriageClasses(analysisResult.triage))}>
-            <p className="text-sm font-semibold uppercase tracking-wider">Wellness Snapshot</p>
+            <p className="text-sm font-semibold uppercase tracking-wider">Your Wellness Level</p>
             <p className={`text-2xl font-bold capitalize`}>{analysisResult.triage}</p>
           </div>
+
+          <Accordion type="single" collapsible className="w-full rounded-lg border bg-muted/30 text-sm">
+              <AccordionItem value="item-1" className="border-b-0">
+                <AccordionTrigger className="px-4 py-3 text-muted-foreground hover:no-underline">
+                  How is this level determined?
+                </AccordionTrigger>
+                <AccordionContent className="px-4">
+                  <ul className="list-disc pl-5 text-muted-foreground space-y-1">
+                    <li><span className="font-semibold">Low (0-10):</span> Generally positive outlook with minimal concerns.</li>
+                    <li><span className="font-semibold">Moderate (11-20):</span> Some areas of concern noted; might be feeling down or stressed.</li>
+                    <li><span className="font-semibold">High (21-30):</span> Significant concerns present; user is likely struggling.</li>
+                    <li><span className="font-semibold">Crisis (31+):</span> Answers indicate extreme distress or potential crisis.</li>
+                  </ul>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           
           <div className="space-y-2 rounded-lg border bg-card p-4">
             <h3 className="font-semibold flex items-center gap-2"><Sparkles className="text-primary"/> Insights & Suggestions</h3>
             <div className="text-muted-foreground whitespace-pre-line prose-sm prose-p:my-2 prose-ul:my-2" dangerouslySetInnerHTML={{ __html: analysisResult.summary.replace(/\n/g, '<br />') }} />
           </div>
+
+          {isPartial && (
+            <Alert variant="default" className="border-primary/50 bg-primary/5 text-primary-foreground">
+              <Info className="h-4 w-4 text-primary" />
+              <AlertTitle className="text-primary/90">For a Fuller Picture</AlertTitle>
+              <AlertDescription className="text-primary/80">
+                You skipped some questions. For a more complete analysis next time, try to answer them all.
+              </AlertDescription>
+            </Alert>
+          )}
 
           {submittedAnswers && (
             <Accordion type="single" collapsible className="w-full rounded-lg border px-4">
@@ -134,7 +178,7 @@ export default function CheckInPage() {
                       <li key={q.id} className="border-t pt-4">
                         <p className="font-semibold text-sm">{q.text}</p>
                         <p className="text-sm text-muted-foreground mt-1">
-                          &rarr; {q.options.find(opt => opt.value.toString() === submittedAnswers[q.id])?.label || 'No answer'}
+                          &rarr; {q.options.find(opt => opt.value.toString() === submittedAnswers[q.id])?.label || <span className="italic">Not answered</span>}
                         </p>
                       </li>
                     ))}
@@ -150,7 +194,7 @@ export default function CheckInPage() {
         </CardContent>
         <CardFooter className="justify-center">
           <Button onClick={handleRestart}>Take Again</Button>
-        </CardFooter>
+        </CardFooter>.
       </Card>
     );
   }
@@ -173,7 +217,7 @@ export default function CheckInPage() {
                 name={q.id as keyof FormValues}
                 render={({ field }) => (
                   <FormItem 
-                    className="space-y-4 rounded-lg border p-6 animate-in fade-in-50 slide-in-from-bottom-5 duration-700"
+                    className="space-y-4 rounded-lg border p-6 animate-in fade-in-50 slide-in-from-bottom-10 duration-700 hover:border-primary/50"
                     style={{ animationDelay: `${index * 100}ms`, animationFillMode: 'backwards' }}
                   >
                     <FormLabel className="text-base">{q.text}</FormLabel>
