@@ -19,9 +19,29 @@ import Link from 'next/link';
 
 export default function AppHeader() {
   const [userAvatar, setUserAvatar] = useState<ImagePlaceholder | undefined>();
+  const [userName, setUserName] = useState('User');
+  const [userEmail, setUserEmail] = useState('user@example.com');
   
   useEffect(() => {
     setUserAvatar(PlaceHolderImages.find((img) => img.id === 'user-avatar'));
+    const storedName = localStorage.getItem('userName');
+    if (storedName) {
+      setUserName(storedName);
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const storedName = localStorage.getItem('userName');
+      if (storedName) {
+        setUserName(storedName);
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
   }, []);
   
   const getInitials = (name?: string | null) => {
@@ -42,16 +62,16 @@ export default function AppHeader() {
                 {userAvatar && (
                     <AvatarImage src={userAvatar.imageUrl} alt="User Avatar" />
                 ) }
-                <AvatarFallback>{getInitials('User')}</AvatarFallback>
+                <AvatarFallback>{getInitials(userName)}</AvatarFallback>
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-56" align="end" forceMount>
             <DropdownMenuLabel className="font-normal">
               <div className="flex flex-col space-y-1">
-                <p className="text-sm font-medium leading-none">User</p>
+                <p className="text-sm font-medium leading-none">{userName}</p>
                 <p className="text-xs leading-none text-muted-foreground">
-                  user@example.com
+                  {userEmail}
                 </p>
               </div>
             </DropdownMenuLabel>

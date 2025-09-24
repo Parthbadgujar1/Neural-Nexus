@@ -38,13 +38,32 @@ const navItems = [
 export default function AppSidebar() {
   const pathname = usePathname();
   const [userAvatar, setUserAvatar] = useState<string | undefined>();
+  const [userName, setUserName] = useState('User');
   
   useEffect(() => {
     const avatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
     if (avatar) {
       setUserAvatar(avatar.imageUrl);
     }
+    const storedName = localStorage.getItem('userName');
+    if (storedName) {
+      setUserName(storedName);
+    }
   }, [])
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const storedName = localStorage.getItem('userName');
+      if (storedName) {
+        setUserName(storedName);
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
   
   const getInitials = (name?: string | null) => {
     if (!name) return 'U';
@@ -89,9 +108,9 @@ export default function AppSidebar() {
               <Link href="/settings">
                 <Avatar className="h-7 w-7">
                   {userAvatar && <AvatarImage src={userAvatar} alt={'User Avatar'} />}
-                  <AvatarFallback>{getInitials('User')}</AvatarFallback>
+                  <AvatarFallback>{getInitials(userName)}</AvatarFallback>
                 </Avatar>
-                <span>{'User'}</span>
+                <span>{userName}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

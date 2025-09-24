@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 export default function Greeting() {
   const [greeting, setGreeting] = useState('');
+  const [displayName, setDisplayName] = useState('there');
 
   useEffect(() => {
     const getGreeting = () => {
@@ -13,10 +14,28 @@ export default function Greeting() {
       return 'Good Evening';
     };
     setGreeting(getGreeting());
+    const storedName = localStorage.getItem('userName');
+    if(storedName) {
+      setDisplayName(storedName.split(' ')[0]);
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const storedName = localStorage.getItem('userName');
+      if (storedName) {
+        setDisplayName(storedName.split(' ')[0]);
+      } else {
+        setDisplayName('there');
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
   }, []);
   
-  const displayName = 'there';
-
   if (!greeting) {
     return (
         <div>
