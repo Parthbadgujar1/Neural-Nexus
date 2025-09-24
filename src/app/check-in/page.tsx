@@ -26,6 +26,7 @@ import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 // Dynamically create the Zod schema from the questions
 const formSchema = z.object(
@@ -39,19 +40,17 @@ type FormValues = z.infer<typeof formSchema>;
 
 export default function CheckInPage() {
   const [analysisResult, setAnalysisResult] = useState<AnalyzeMoodOutput | null>(null);
+  const [submittedAnswers, setSubmittedAnswers] = useState<FormValues | null>(null);
   const [loading, setLoading] = useState(false);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: moodQuestions.reduce((acc, q) => {
-      acc[q.id as keyof FormValues] = q.options[0].value.toString();
-      return acc;
-    }, {} as FormValues),
   });
 
   const onSubmit = async (data: FormValues) => {
     setLoading(true);
     setAnalysisResult(null);
+    setSubmittedAnswers(data);
 
     const answers = Object.entries(data).reduce((acc, [key, value]) => {
       acc[key] = parseInt(value, 10);
@@ -84,6 +83,12 @@ export default function CheckInPage() {
     }
   }
 
+  const handleRestart = () => {
+    setAnalysisResult(null);
+    setSubmittedAnswers(null);
+    form.reset();
+  }
+
   if (analysisResult) {
     return (
       <Card>
@@ -97,14 +102,35 @@ export default function CheckInPage() {
           </div>
           <div>
             <h3 className="font-semibold">Summary & Recommendations:</h3>
-            <p className="text-muted-foreground whitespace-pre-line">{analysisResult.summary}</p>
+            <div className="text-muted-foreground whitespace-pre-line prose" dangerouslySetInnerHTML={{ __html: analysisResult.summary.replace(/\n/g, '<br />') }} />
           </div>
+
+          {submittedAnswers && (
+            <Accordion type="single" collapsible className="w-full">
+              <AccordionItem value="item-1">
+                <AccordionTrigger>View Your Answers</AccordionTrigger>
+                <AccordionContent>
+                  <ul className="space-y-4 mt-2">
+                    {moodQuestions.map((q) => (
+                      <li key={q.id}>
+                        <p className="font-semibold">{q.text}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {q.options.find(opt => opt.value.toString() === submittedAnswers[q.id])?.label || 'No answer'}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          )}
+
           <p className="text-sm text-muted-foreground pt-4">
             Remember, this is not a diagnosis. It's a tool to help you understand your feelings. If you are in crisis, please seek immediate help.
           </p>
         </CardContent>
         <CardFooter>
-          <Button onClick={() => setAnalysisResult(null)}>Take Again</Button>
+          <Button onClick={handleRestart}>Take Again</Button>
         </CardFooter>
       </Card>
     );
