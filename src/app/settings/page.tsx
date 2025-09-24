@@ -18,13 +18,12 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import {useEffect} from 'react';
+import {useEffect, useState} from 'react';
 
 const profileSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -34,40 +33,26 @@ const profileSchema = z.object({
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
 export default function SettingsPage() {
-  const { user, updateUserProfile, loading } = useAuth();
   const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      name: user?.displayName || '',
-      email: user?.email || '',
+      name: 'User',
+      email: 'user@example.com',
     },
   });
   
-  useEffect(() => {
-    if (user) {
-        form.reset({
-            name: user.displayName || '',
-            email: user.email || '',
-        })
-    }
-  }, [user, form]);
-
   const onSubmit = async (data: ProfileFormValues) => {
-    try {
-      await updateUserProfile({ displayName: data.name });
-      toast({
-        title: 'Profile Updated',
-        description: 'Your changes have been saved successfully.',
-      });
-    } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Update Failed',
-        description: error.message || 'Could not update your profile. Please try again.',
-      });
-    }
+    setLoading(true);
+    // Mock API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    setLoading(false);
+    toast({
+      title: 'Profile Updated',
+      description: 'Your changes have been saved successfully.',
+    });
   };
 
   return (

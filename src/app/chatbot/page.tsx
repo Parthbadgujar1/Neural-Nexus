@@ -13,7 +13,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { useAuth } from '@/hooks/use-auth';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { cn } from '@/lib/utils';
 import { Bot, Send, User } from 'lucide-react';
@@ -30,7 +29,6 @@ export default function ChatbotPage() {
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { user } = useAuth();
 
   const getInitials = (name?: string | null) => {
     if (!name) return 'U';
@@ -83,7 +81,7 @@ export default function ChatbotPage() {
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim() || loading || !user) return;
+    if (!input.trim() || loading) return;
 
     const userMessage: Message = { role: 'user', content: input };
     setMessages((prev) => [...prev, userMessage]);
@@ -96,12 +94,12 @@ export default function ChatbotPage() {
         .join('\n');
 
       const response = await enhanceChatbotConversation({
-        userId: user.uid,
+        userId: 'local-user',
         sessionId: 'session-abc',
         latestUserMessage: input,
         messageHistory: messageHistory,
         consentForTranscript: true,
-        userProfile: JSON.stringify({ name: user.displayName }),
+        userProfile: JSON.stringify({ name: 'User' }),
       });
 
       const assistantMessage: Message = {
@@ -120,6 +118,8 @@ export default function ChatbotPage() {
       setLoading(false);
     }
   };
+  
+  const userAvatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
 
   return (
     <div className="flex h-[calc(100vh-8rem)] flex-col">
@@ -158,9 +158,9 @@ export default function ChatbotPage() {
               </div>
               {message.role === 'user' && (
                 <Avatar className="h-9 w-9 border">
-                  {user?.photoURL && <AvatarImage src={user.photoURL} />}
+                  {userAvatar && <AvatarImage src={userAvatar.imageUrl} />}
                   <AvatarFallback>
-                    {user ? getInitials(user.displayName) : <User />}
+                    {getInitials('User')}
                   </AvatarFallback>
                 </Avatar>
               )}

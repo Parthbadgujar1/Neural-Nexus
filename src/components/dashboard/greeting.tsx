@@ -1,11 +1,9 @@
 'use client';
 
-import { useAuth } from '@/hooks/use-auth';
 import { useEffect, useState } from 'react';
 
 export default function Greeting() {
   const [greeting, setGreeting] = useState('');
-  const { user } = useAuth();
 
   useEffect(() => {
     const getGreeting = () => {
@@ -17,7 +15,7 @@ export default function Greeting() {
     setGreeting(getGreeting());
   }, []);
   
-  const displayName = user?.displayName?.split(' ')[0] || 'there';
+  const displayName = 'there';
 
   if (!greeting) {
     return (

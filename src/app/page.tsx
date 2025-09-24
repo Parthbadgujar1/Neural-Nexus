@@ -6,15 +6,8 @@ import Greeting from '@/components/dashboard/greeting';
 import MoodCheckinCard from '@/components/dashboard/mood-checkin-card';
 import ResourceHighlights from '@/components/dashboard/resource-highlights';
 import SosButton from '@/components/dashboard/sos-button';
-import { useAuth } from '@/hooks/use-auth';
 
 export default function Home() {
-  const { user } = useAuth();
-  
-  if (!user) {
-    return null; // or a loading spinner
-  }
-
   return (
     <ClientOnly>
       <div className="relative">

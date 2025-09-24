@@ -23,7 +23,8 @@ import {
 } from '@/components/ui/sidebar';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useAuth } from '@/hooks/use-auth';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useEffect, useState } from 'react';
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
@@ -36,7 +37,14 @@ const navItems = [
 
 export default function AppSidebar() {
   const pathname = usePathname();
-  const { user } = useAuth();
+  const [userAvatar, setUserAvatar] = useState<string | undefined>();
+  
+  useEffect(() => {
+    const avatar = PlaceHolderImages.find(img => img.id === 'user-avatar');
+    if (avatar) {
+      setUserAvatar(avatar.imageUrl);
+    }
+  }, [])
   
   const getInitials = (name?: string | null) => {
     if (!name) return 'U';
@@ -80,10 +88,10 @@ export default function AppSidebar() {
             <SidebarMenuButton asChild isActive={pathname === '/settings'} tooltip="Settings">
               <Link href="/settings">
                 <Avatar className="h-7 w-7">
-                  {user?.photoURL && <AvatarImage src={user.photoURL} alt={user.displayName || 'User Avatar'} />}
-                  <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
+                  {userAvatar && <AvatarImage src={userAvatar} alt={'User Avatar'} />}
+                  <AvatarFallback>{getInitials('User')}</AvatarFallback>
                 </Avatar>
-                <span>{user?.displayName || 'Settings'}</span>
+                <span>{'User'}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
