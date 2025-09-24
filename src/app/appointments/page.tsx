@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Calendar as CalendarIcon, Plus, Trash2 } from 'lucide-react';
+import { Calendar as CalendarIcon, Edit, Plus, Trash2, User } from 'lucide-react';
 import { useState } from 'react';
 import {
   Dialog,
@@ -53,8 +53,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Textarea } from '@/components/ui/textarea';
 
 const appointmentSchema = z.object({
   id: z.number().optional(),
@@ -68,24 +68,33 @@ const appointmentSchema = z.object({
 
 type AppointmentFormValues = z.infer<typeof appointmentSchema>;
 
+const counselorSchema = z.object({
+    id: z.number().optional(),
+    name: z.string().min(1, "Name is required."),
+    post: z.string().min(1, "Post is required."),
+    bio: z.string().optional(),
+});
+
+type CounselorFormValues = z.infer<typeof counselorSchema>;
+
 const initialCounselors = [
   { 
     id: 1, 
     name: 'Yogesh Tayade', 
     post: 'Stress & Anxiety Specialist', 
-    avatarId: 'counselor-yogesh' 
+    bio: 'Yogesh is an expert in cognitive-behavioral therapy and helps clients develop coping strategies for stress and anxiety.'
   },
   { 
     id: 2, 
     name: 'Sailee Panchabai', 
     post: 'Mindfulness Coach',
-    avatarId: 'counselor-sailee'
+    bio: 'Sailee specializes in mindfulness-based stress reduction and guides clients to live more presently and peacefully.'
   },
   { 
     id: 3, 
     name: 'Komal Kadam',
     post: 'Relationship Counselor',
-    avatarId: 'counselor-komal'
+    bio: 'Komal focuses on communication and connection, helping individuals and couples build healthier relationships.'
   },
 ];
 
@@ -122,61 +131,107 @@ const initialPastAppointments: PastAppointment[] = [
 export default function AppointmentsPage() {
   const [upcoming, setUpcoming] = useState(initialUpcomingAppointments);
   const [past, setPast] = useState(initialPastAppointments);
-  const [counselors] = useState(initialCounselors);
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingAppointment, setEditingAppointment] = useState<
-    AppointmentFormValues | undefined
-  >();
+  const [counselors, setCounselors] = useState(initialCounselors);
+  
+  const [isAppointmentFormOpen, setIsAppointmentFormOpen] = useState(false);
+  const [editingAppointment, setEditingAppointment] = useState<AppointmentFormValues | undefined>();
+  
+  const [isCounselorFormOpen, setIsCounselorFormOpen] = useState(false);
+  const [editingCounselor, setEditingCounselor] = useState<CounselorFormValues | undefined>();
+
+  const [isCounselorInfoOpen, setIsCounselorInfoOpen] = useState(false);
+  const [selectedCounselor, setSelectedCounselor] = useState<CounselorFormValues | null>(null);
+
   const [isNotesOpen, setIsNotesOpen] = useState(false);
   const [selectedNotes, setSelectedNotes] = useState<PastAppointment | null>(null);
 
-  const form = useForm<AppointmentFormValues>({
+  const appointmentForm = useForm<AppointmentFormValues>({
     resolver: zodResolver(appointmentSchema),
   });
 
-  const handleFormSubmit = (data: AppointmentFormValues) => {
+  const counselorForm = useForm<CounselorFormValues>({
+    resolver: zodResolver(counselorSchema),
+  });
+
+  const handleAppointmentFormSubmit = (data: AppointmentFormValues) => {
     if (editingAppointment?.id) {
-      // Update existing appointment
       setUpcoming(
         upcoming.map((appt) =>
           appt.id === editingAppointment.id ? { ...data, id: appt.id } : appt
         )
       );
     } else {
-      // Add new appointment
       const newAppointment = { ...data, id: Date.now() };
       setUpcoming([...upcoming, newAppointment]);
     }
-    form.reset();
+    appointmentForm.reset();
     setEditingAppointment(undefined);
-    setIsFormOpen(false);
+    setIsAppointmentFormOpen(false);
+  };
+  
+  const handleCounselorFormSubmit = (data: CounselorFormValues) => {
+    if (editingCounselor?.id) {
+      setCounselors(
+        counselors.map((c) =>
+          c.id === editingCounselor.id ? { ...data, id: c.id } : c
+        )
+      );
+    } else {
+      const newCounselor = { ...data, id: Date.now() };
+      setCounselors([...counselors, newCounselor]);
+    }
+    counselorForm.reset();
+    setEditingCounselor(undefined);
+    setIsCounselorFormOpen(false);
   };
 
-  const handleOpenEdit = (appointment: AppointmentFormValues) => {
+  const handleOpenEditAppointment = (appointment: AppointmentFormValues) => {
     setEditingAppointment(appointment);
-    form.reset(appointment);
-    setIsFormOpen(true);
+    appointmentForm.reset(appointment);
+    setIsAppointmentFormOpen(true);
   };
 
   const handleCancelAppointment = (id: number) => {
     setUpcoming(upcoming.filter((appt) => appt.id !== id));
   };
-
-  const handleOpenNew = () => {
-    form.reset({
-        counselor: undefined,
-        date: undefined,
-        time: undefined,
-        type: undefined,
-    });
+  
+  const handleOpenNewAppointment = () => {
+    appointmentForm.reset({ counselor: undefined, date: undefined, time: undefined, type: undefined });
     setEditingAppointment(undefined);
-    setIsFormOpen(true);
+    setIsAppointmentFormOpen(true);
   };
 
   const handleViewNotes = (appointment: PastAppointment) => {
     setSelectedNotes(appointment);
     setIsNotesOpen(true);
   };
+  
+  const handleViewCounselorInfo = (counselor: CounselorFormValues) => {
+    setSelectedCounselor(counselor);
+    setIsCounselorInfoOpen(true);
+  }
+
+  const handleOpenNewCounselor = () => {
+    counselorForm.reset({ name: '', post: '', bio: '' });
+    setEditingCounselor(undefined);
+    setIsCounselorFormOpen(true);
+  }
+
+  const handleOpenEditCounselor = (counselor: CounselorFormValues) => {
+    setEditingCounselor(counselor);
+    counselorForm.reset(counselor);
+    setIsCounselorInfoOpen(false);
+    setIsCounselorFormOpen(true);
+  }
+
+  const handleDeleteCounselor = (id: number) => {
+    setCounselors(counselors.filter((c) => c.id !== id));
+    setIsCounselorInfoOpen(false);
+  }
+  
+  const getInitials = (name: string) => {
+    return name.split(' ').map(n => n[0]).join('');
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -191,28 +246,68 @@ export default function AppointmentsPage() {
       
       {/* Counselors Section */}
       <Card>
-        <CardHeader>
-          <CardTitle>Our Counselors</CardTitle>
-          <CardDescription>
-            Meet our team of professionals ready to support you.
-          </CardDescription>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>Our Counselors</CardTitle>
+            <CardDescription>
+              Meet our team of professionals ready to support you.
+            </CardDescription>
+          </div>
+           <Dialog open={isCounselorFormOpen} onOpenChange={setIsCounselorFormOpen}>
+            <DialogTrigger asChild>
+              <Button onClick={handleOpenNewCounselor}>
+                <Plus className="mr-2" />
+                Add Counselor
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{editingCounselor ? 'Edit Counselor' : 'Add New Counselor'}</DialogTitle>
+              </DialogHeader>
+              <Form {...counselorForm}>
+                <form id="counselor-form" onSubmit={counselorForm.handleSubmit(handleCounselorFormSubmit)} className="space-y-4">
+                  <FormField control={counselorForm.control} name="name" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Name</FormLabel>
+                      <FormControl><Input placeholder="e.g. Jane Doe" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                  <FormField control={counselorForm.control} name="post" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Specialty / Post</FormLabel>
+                      <FormControl><Input placeholder="e.g. Mindfulness Coach" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                  <FormField control={counselorForm.control} name="bio" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Bio</FormLabel>
+                      <FormControl><Textarea placeholder="A short bio about the counselor..." {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                </form>
+              </Form>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsCounselorFormOpen(false)}>Cancel</Button>
+                <Button type="submit" form="counselor-form">{editingCounselor ? 'Save Changes' : 'Add Counselor'}</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {counselors.map((counselor) => {
-            const avatar = PlaceHolderImages.find(img => img.id === counselor.avatarId);
-            return (
-              <div key={counselor.id} className="flex items-center gap-4 rounded-lg border p-4">
-                <Avatar className="h-16 w-16 border-2 border-primary/50">
-                  {avatar && <AvatarImage src={avatar.imageUrl} alt={counselor.name} />}
-                  <AvatarFallback>{counselor.name.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <div>
-                  <p className="font-bold">{counselor.name}</p>
-                  <p className="text-sm text-muted-foreground">{counselor.post}</p>
-                </div>
+          {counselors.map((counselor) => (
+            <div key={counselor.id} className="flex items-center gap-4 rounded-lg border p-4 cursor-pointer hover:bg-accent transition-colors" onClick={() => handleViewCounselorInfo(counselor)}>
+              <Avatar className="h-16 w-16 border-2 border-primary/50 text-xl">
+                <AvatarFallback>{getInitials(counselor.name)}</AvatarFallback>
+              </Avatar>
+              <div>
+                <p className="font-bold">{counselor.name}</p>
+                <p className="text-sm text-muted-foreground">{counselor.post}</p>
               </div>
-            );
-          })}
+            </div>
+          ))}
         </CardContent>
       </Card>
       
@@ -224,125 +319,65 @@ export default function AppointmentsPage() {
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle>Upcoming Appointments</CardTitle>
-                <CardDescription>
-                  Here are your scheduled sessions.
-                </CardDescription>
+                <CardDescription>Here are your scheduled sessions.</CardDescription>
               </div>
-               <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
+               <Dialog open={isAppointmentFormOpen} onOpenChange={setIsAppointmentFormOpen}>
                 <DialogTrigger asChild>
-                  <Button onClick={handleOpenNew}>
-                    <Plus className="mr-2" />
-                    Schedule New
-                  </Button>
+                  <Button onClick={handleOpenNewAppointment}><Plus className="mr-2" />Schedule New</Button>
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>
-                      {editingAppointment ? 'Reschedule Appointment' : 'Schedule New Appointment'}
-                    </DialogTitle>
-                    <DialogDescription>
-                      Fill out the details below to book a session.
-                    </DialogDescription>
+                    <DialogTitle>{editingAppointment ? 'Reschedule Appointment' : 'Schedule New Appointment'}</DialogTitle>
+                    <DialogDescription>Fill out the details below to book a session.</DialogDescription>
                   </DialogHeader>
-                  <Form {...form}>
-                    <form
-                      id="appointment-form"
-                      onSubmit={form.handleSubmit(handleFormSubmit)}
-                      className="space-y-4"
-                    >
-                      <FormField
-                        control={form.control}
-                        name="counselor"
-                        render={({ field }) => (
+                  <Form {...appointmentForm}>
+                    <form id="appointment-form" onSubmit={appointmentForm.handleSubmit(handleAppointmentFormSubmit)} className="space-y-4">
+                      <FormField control={appointmentForm.control} name="counselor" render={({ field }) => (
                           <FormItem>
                             <FormLabel>Counselor</FormLabel>
-                            <Select
-                              onValueChange={field.onChange}
-                              defaultValue={field.value}
-                            >
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
                               <FormControl>
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select a counselor" />
-                                </SelectTrigger>
+                                <SelectTrigger><SelectValue placeholder="Select a counselor" /></SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                {counselors.map((c) => (
-                                  <SelectItem key={c.id} value={c.name}>
-                                    {c.name}
-                                  </SelectItem>
-                                ))}
+                                {counselors.map((c) => (<SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>))}
                               </SelectContent>
                             </Select>
                             <FormMessage />
                           </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="date"
-                        render={({ field }) => (
+                        )} />
+                      <FormField control={appointmentForm.control} name="date" render={({ field }) => (
                           <FormItem className="flex flex-col">
                             <FormLabel>Date</FormLabel>
                             <Popover>
                               <PopoverTrigger asChild>
                                 <FormControl>
-                                  <Button
-                                    variant={'outline'}
-                                    className={cn(
-                                      'w-full pl-3 text-left font-normal',
-                                      !field.value && 'text-muted-foreground'
-                                    )}
-                                  >
-                                    {field.value ? (
-                                      format(field.value, 'PPP')
-                                    ) : (
-                                      <span>Pick a date</span>
-                                    )}
+                                  <Button variant={'outline'} className={cn('w-full pl-3 text-left font-normal', !field.value && 'text-muted-foreground')}>
+                                    {field.value ? (format(field.value, 'PPP')) : (<span>Pick a date</span>)}
                                     <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                   </Button>
                                 </FormControl>
                               </PopoverTrigger>
                               <PopoverContent className="w-auto p-0" align="start">
-                                <Calendar
-                                  mode="single"
-                                  selected={field.value}
-                                  onSelect={field.onChange}
-                                  disabled={(date) => date < new Date()}
-                                  initialFocus
-                                />
+                                <Calendar mode="single" selected={field.value} onSelect={field.onChange} disabled={(date) => date < new Date()} initialFocus />
                               </PopoverContent>
                             </Popover>
                             <FormMessage />
                           </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="time"
-                        render={({ field }) => (
+                        )} />
+                      <FormField control={appointmentForm.control} name="time" render={({ field }) => (
                           <FormItem>
                             <FormLabel>Time</FormLabel>
-                            <FormControl>
-                              <Input type="time" {...field} />
-                            </FormControl>
+                            <FormControl><Input type="time" {...field} /></FormControl>
                             <FormMessage />
                           </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="type"
-                        render={({ field }) => (
+                        )} />
+                      <FormField control={appointmentForm.control} name="type" render={({ field }) => (
                           <FormItem>
                             <FormLabel>Type</FormLabel>
-                            <Select
-                              onValueChange={field.onChange}
-                              defaultValue={field.value}
-                            >
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
                               <FormControl>
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select appointment type" />
-                                </SelectTrigger>
+                                <SelectTrigger><SelectValue placeholder="Select appointment type" /></SelectTrigger>
                               </FormControl>
                               <SelectContent>
                                 <SelectItem value="Video Call">Video Call</SelectItem>
@@ -351,23 +386,12 @@ export default function AppointmentsPage() {
                             </Select>
                             <FormMessage />
                           </FormItem>
-                        )}
-                      />
+                        )} />
                     </form>
                   </Form>
                   <DialogFooter>
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setIsFormOpen(false);
-                        form.reset();
-                      }}
-                    >
-                      Cancel
-                    </Button>
-                    <Button type="submit" form="appointment-form">
-                      {editingAppointment ? 'Save Changes' : 'Schedule'}
-                    </Button>
+                    <Button variant="outline" onClick={() => { setIsAppointmentFormOpen(false); appointmentForm.reset(); }}>Cancel</Button>
+                    <Button type="submit" form="appointment-form">{editingAppointment ? 'Save Changes' : 'Schedule'}</Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
@@ -375,46 +399,26 @@ export default function AppointmentsPage() {
             <CardContent>
               {upcoming.length > 0 ? (
                 <ul className="divide-y">
-                  {upcoming
-                    .sort((a, b) => a.date.getTime() - b.date.getTime())
-                    .map((appt) => (
-                      <li
-                        key={appt.id}
-                        className="flex flex-wrap items-center justify-between gap-4 py-4"
-                      >
+                  {upcoming.sort((a, b) => a.date.getTime() - b.date.getTime()).map((appt) => (
+                      <li key={appt.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
                         <div>
                           <p className="font-semibold">{appt.counselor}</p>
                           <p className="text-sm text-muted-foreground">
-                            {format(appt.date, 'MMMM d, yyyy')} at {appt.time} (
-                            {appt.type})
+                            {format(appt.date, 'MMMM d, yyyy')} at {appt.time} ({appt.type})
                           </p>
                         </div>
                         <div className="flex gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleOpenEdit(appt)}
-                          >
-                            Reschedule
-                          </Button>
+                          <Button variant="outline" size="sm" onClick={() => handleOpenEditAppointment(appt)}>Reschedule</Button>
                           <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button variant="destructive" size="icon">
-                                    <Trash2 />
-                              </Button>
-                            </AlertDialogTrigger>
+                            <AlertDialogTrigger asChild><Button variant="destructive" size="sm">Cancel</Button></AlertDialogTrigger>
                             <AlertDialogContent>
                                 <AlertDialogHeader>
                                     <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                    This action cannot be undone. This will permanently cancel your appointment.
-                                    </AlertDialogDescription>
+                                    <AlertDialogDescription>This action cannot be undone. This will permanently cancel your appointment.</AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
                                     <AlertDialogCancel>Back</AlertDialogCancel>
-                                    <AlertDialogAction onClick={() => handleCancelAppointment(appt.id)}>
-                                        Yes, cancel it
-                                    </AlertDialogAction>
+                                    <AlertDialogAction onClick={() => handleCancelAppointment(appt.id)}>Yes, cancel it</AlertDialogAction>
                                 </AlertDialogFooter>
                             </AlertDialogContent>
                           </AlertDialog>
@@ -423,9 +427,7 @@ export default function AppointmentsPage() {
                     ))}
                 </ul>
               ) : (
-                <p className="text-center text-muted-foreground py-8">
-                  You have no upcoming appointments.
-                </p>
+                <p className="text-center text-muted-foreground py-8">You have no upcoming appointments.</p>
               )}
             </CardContent>
           </Card>
@@ -440,50 +442,76 @@ export default function AppointmentsPage() {
             <CardContent>
               {past.length > 0 ? (
                 <ul className="divide-y">
-                  {past
-                    .sort((a, b) => b.date.getTime() - a.date.getTime())
-                    .map((appt) => (
-                      <li
-                        key={appt.id}
-                        className="flex flex-wrap items-center justify-between gap-4 py-4"
-                      >
+                  {past.sort((a, b) => b.date.getTime() - a.date.getTime()).map((appt) => (
+                      <li key={appt.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
                         <div>
                           <p className="font-semibold">{appt.counselor}</p>
-                          <p className="text-sm text-muted-foreground">
-                            {format(appt.date, 'MMMM d, yyyy')}
-                          </p>
+                          <p className="text-sm text-muted-foreground">{format(appt.date, 'MMMM d, yyyy')}</p>
                         </div>
                         <Button variant="ghost" size="sm" onClick={() => handleViewNotes(appt)}>View Notes</Button>
                       </li>
                     ))}
                 </ul>
               ) : (
-                <p className="text-center text-muted-foreground py-8">
-                  You have no past appointments.
-                </p>
+                <p className="text-center text-muted-foreground py-8">You have no past appointments.</p>
               )}
             </CardContent>
           </Card>
         </div>
       </div>
       
+      {/* Counselor Info Dialog */}
+      <Dialog open={isCounselorInfoOpen} onOpenChange={setIsCounselorInfoOpen}>
+          <DialogContent>
+              <DialogHeader>
+                  <div className="flex items-center gap-4">
+                      <Avatar className="h-20 w-20 border-2 border-primary/50 text-2xl">
+                          <AvatarFallback>{selectedCounselor ? getInitials(selectedCounselor.name) : ''}</AvatarFallback>
+                      </Avatar>
+                      <div>
+                          <DialogTitle className="text-2xl">{selectedCounselor?.name}</DialogTitle>
+                          <DialogDescription>{selectedCounselor?.post}</DialogDescription>
+                      </div>
+                  </div>
+              </DialogHeader>
+              <div className="prose prose-sm max-w-none rounded-md border bg-muted/50 p-4">
+                  <p>{selectedCounselor?.bio || "No biography provided."}</p>
+              </div>
+              <DialogFooter className="sm:justify-between">
+                  <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                          <Button variant="destructive" className="sm:mr-auto"><Trash2 className="mr-2"/>Delete</Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                          <AlertDialogHeader>
+                              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                              <AlertDialogDescription>This action cannot be undone. This will permanently delete the counselor and all their associated data.</AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => handleDeleteCounselor(selectedCounselor!.id!)}>Yes, delete</AlertDialogAction>
+                          </AlertDialogFooter>
+                      </AlertDialogContent>
+                  </AlertDialog>
+                  <div className="flex gap-2">
+                      <Button variant="outline" onClick={() => setIsCounselorInfoOpen(false)}>Close</Button>
+                      <Button onClick={() => handleOpenEditCounselor(selectedCounselor!)}><Edit className="mr-2"/>Edit</Button>
+                  </div>
+              </DialogFooter>
+          </DialogContent>
+      </Dialog>
+      
       {/* Notes Dialog */}
       <Dialog open={isNotesOpen} onOpenChange={setIsNotesOpen}>
         <DialogContent>
             <DialogHeader>
                 <DialogTitle>Session Notes</DialogTitle>
-                {selectedNotes && (
-                    <DialogDescription>
-                        For your appointment with {selectedNotes.counselor} on {format(selectedNotes.date, 'MMMM d, yyyy')}.
-                    </DialogDescription>
-                )}
+                {selectedNotes && (<DialogDescription>For your appointment with {selectedNotes.counselor} on {format(selectedNotes.date, 'MMMM d, yyyy')}.</DialogDescription>)}
             </DialogHeader>
             <div className="prose prose-sm max-w-none rounded-md border bg-muted/50 p-4">
                <p>{selectedNotes?.notes}</p>
             </div>
-            <DialogFooter>
-                <Button onClick={() => setIsNotesOpen(false)}>Close</Button>
-            </DialogFooter>
+            <DialogFooter><Button onClick={() => setIsNotesOpen(false)}>Close</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
