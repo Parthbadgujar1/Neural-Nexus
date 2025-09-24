@@ -33,14 +33,12 @@ const navItems = [
 ];
 
 export default function AppSidebar() {
-  const currentPathname = usePathname();
-  const [pathname, setPathname] = useState('');
+  const pathname = usePathname();
   const [userAvatar, setUserAvatar] = useState<ImagePlaceholder | undefined>();
 
   useEffect(() => {
-    setPathname(currentPathname);
     setUserAvatar(PlaceHolderImages.find((img) => img.id === 'user-avatar'));
-  }, [currentPathname]);
+  }, []);
 
   return (
     <div className="flex h-full flex-col">
