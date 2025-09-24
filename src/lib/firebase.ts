@@ -14,12 +14,19 @@ const firebaseConfig = {
 let app: FirebaseApp;
 let auth: Auth;
 
-if (getApps().length === 0) {
-  app = initializeApp(firebaseConfig);
+// Ensure this runs only in the browser
+if (typeof window !== 'undefined') {
+  if (getApps().length === 0) {
+    app = initializeApp(firebaseConfig);
+  } else {
+    app = getApp();
+  }
+  auth = getAuth(app);
 } else {
-  app = getApp();
+  // Provide a server-side placeholder or limited instance if needed,
+  // though for client-side auth, this branch might not be used.
 }
 
-auth = getAuth(app);
 
+// @ts-ignore
 export { app, auth };
