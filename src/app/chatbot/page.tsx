@@ -32,11 +32,22 @@ export default function ChatbotPage() {
   const userAvatar = PlaceHolderImages.find((img) => img.id === 'user-avatar');
 
   useEffect(() => {
-    // Scroll to the bottom when a new message is added or loading state changes
+    // Continuously scroll to the bottom to handle large messages
+    const scrollObserver = new MutationObserver(() => {
+      if (scrollRef.current) {
+        scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+      }
+    });
+
     if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+      scrollObserver.observe(scrollRef.current, {
+        childList: true,
+        subtree: true,
+      });
     }
-  }, [messages, loading]);
+
+    return () => scrollObserver.disconnect();
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
