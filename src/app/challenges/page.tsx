@@ -1,0 +1,94 @@
+// src/app/challenges/page.tsx
+'use client';
+
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Progress } from '@/components/ui/progress';
+import { Zap } from 'lucide-react';
+import { useEffect, useState } from 'react';
+
+const dailyChallenges = [
+  { id: 'meditate', label: 'Meditate for 5 minutes' },
+  { id: 'water', label: 'Drink 8 glasses of water' },
+  { id: 'walk', label: 'Take a 15-minute walk outside' },
+  { id: 'stretch', label: 'Do a 10-minute stretching routine' },
+  { id: 'no-screen', label: 'Have 30 minutes of screen-free time before bed' },
+  { id: 'gratitude', label: 'Write down three things you are grateful for' },
+];
+
+export default function ChallengesPage() {
+  const [completed, setCompleted] = useState<Record<string, boolean>>({});
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const completedCount = Object.values(completed).filter(Boolean).length;
+    setProgress((completedCount / dailyChallenges.length) * 100);
+  }, [completed]);
+
+  const toggleCompletion = (id: string) => {
+    setCompleted((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
+
+  return (
+    <div className="flex flex-col gap-8">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Zap className="text-primary" />
+            <span>Daily Wellness Challenges</span>
+          </CardTitle>
+          <CardDescription>
+            Complete these small tasks to improve your well-being.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div>
+            <div className="flex justify-between items-center mb-2">
+                <span className="text-sm font-medium text-muted-foreground">
+                    Daily Progress
+                </span>
+                <span className="text-sm font-bold text-primary">
+                    {Math.round(progress)}%
+                </span>
+            </div>
+            <Progress value={progress} />
+          </div>
+
+          <div className="space-y-4">
+            {dailyChallenges.map((challenge) => (
+              <div
+                key={challenge.id}
+                className="flex items-center space-x-4 rounded-md border p-4"
+              >
+                <Checkbox
+                  id={challenge.id}
+                  checked={completed[challenge.id] || false}
+                  onCheckedChange={() => toggleCompletion(challenge.id)}
+                  aria-label={`Mark ${challenge.label} as ${completed[challenge.id] ? 'incomplete' : 'complete'}`}
+                />
+                <label
+                  htmlFor={challenge.id}
+                  className={`flex-1 text-sm font-medium leading-none ${
+                    completed[challenge.id] ? 'text-muted-foreground line-through' : ''
+                  }`}
+                >
+                  {challenge.label}
+                </label>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

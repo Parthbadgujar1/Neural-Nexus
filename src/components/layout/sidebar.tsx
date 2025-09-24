@@ -8,6 +8,7 @@ import {
   Home,
   LifeBuoy,
   Video,
+  Zap,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -28,6 +29,7 @@ const navItems = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/check-in', label: 'Check-in', icon: ClipboardList },
   { href: '/chatbot', label: 'Chatbot', icon: Bot },
+  { href: '/challenges', label: 'Challenges', icon: Zap },
   { href: '/resources', label: 'Resources', icon: Video },
   { href: '/appointments', label: 'Appointments', icon: Calendar },
 ];
