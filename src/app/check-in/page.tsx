@@ -94,8 +94,8 @@ export default function CheckInPage() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Your Check-in Results</CardTitle>
-          <CardDescription>Thank you for taking the time to check in with yourself.</CardDescription>
+          <CardTitle>Your Reflection Summary</CardTitle>
+          <CardDescription>Thank you for taking the time to reflect.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
@@ -140,7 +140,7 @@ export default function CheckInPage() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Mental Wellness Check-in</CardTitle>
+        <CardTitle>Daily Reflection</CardTitle>
         <CardDescription>
           Take a moment to reflect on your well-being. Your answers are private.
         </CardDescription>
@@ -179,7 +179,7 @@ export default function CheckInPage() {
             ))}
             <Button type="submit" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Analyze My Mood
+              See My Summary
             </Button>
           </form>
         </Form>

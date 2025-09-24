@@ -21,7 +21,7 @@ export default function MoodCheckinCard() {
       <CardContent>
         <Button asChild className="w-full sm:w-auto">
           <Link href="/check-in">
-            Start Quick Check-in <ArrowRight className="ml-2" />
+            Start Daily Reflection <ArrowRight className="ml-2" />
           </Link>
         </Button>
       </CardContent>

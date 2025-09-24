@@ -27,7 +27,7 @@ import { useEffect, useState } from 'react';
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
-  { href: '/check-in', label: 'Check-in', icon: ClipboardList },
+  { href: '/check-in', label: 'Reflection', icon: ClipboardList },
   { href: '/chatbot', label: 'Chatbot', icon: Bot },
   { href: '/challenges', label: 'Challenges', icon: Zap },
   { href: '/resources', label: 'Resources', icon: Video },
