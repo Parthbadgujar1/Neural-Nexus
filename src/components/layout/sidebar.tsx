@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { PlaceHolderImages, type ImagePlaceholder } from '@/lib/placeholder-images';
 import { useEffect, useState } from 'react';
 
 const navItems = [
@@ -35,10 +35,11 @@ const navItems = [
 export default function AppSidebar() {
   const currentPathname = usePathname();
   const [pathname, setPathname] = useState('');
-  const userAvatar = PlaceHolderImages.find((img) => img.id === 'user-avatar');
+  const [userAvatar, setUserAvatar] = useState<ImagePlaceholder | undefined>();
 
   useEffect(() => {
     setPathname(currentPathname);
+    setUserAvatar(PlaceHolderImages.find((img) => img.id === 'user-avatar'));
   }, [currentPathname]);
 
   return (
