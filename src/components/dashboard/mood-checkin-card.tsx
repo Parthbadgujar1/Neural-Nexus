@@ -19,13 +19,11 @@ export default function MoodCheckinCard() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Link href="/check-in" passHref legacyBehavior>
-          <Button asChild className="w-full sm:w-auto">
-            <a>
-              Start Quick Check-in <ArrowRight className="ml-2" />
-            </a>
-          </Button>
-        </Link>
+        <Button asChild className="w-full sm:w-auto">
+          <Link href="/check-in">
+            Start Quick Check-in <ArrowRight className="ml-2" />
+          </Link>
+        </Button>
       </CardContent>
     </Card>
   );

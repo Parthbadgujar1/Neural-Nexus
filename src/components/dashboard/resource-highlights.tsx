@@ -25,11 +25,11 @@ export default function ResourceHighlights() {
               Explore videos for motivation and a good laugh.
             </CardDescription>
           </div>
-          <Link href="/resources" passHref legacyBehavior>
-            <Button variant="outline" asChild>
-                <a>See All <ArrowRight className="ml-2 h-4 w-4" /></a>
-            </Button>
-          </Link>
+          <Button variant="outline" asChild>
+            <Link href="/resources">
+              See All <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
         </div>
       </CardHeader>
       <CardContent>
