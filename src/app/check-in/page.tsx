@@ -45,6 +45,7 @@ export default function CheckInPage() {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
+    defaultValues: moodQuestions.reduce((acc, q) => ({ ...acc, [q.id]: '' }), {}),
   });
 
   const onSubmit = async (data: FormValues) => {
@@ -158,7 +159,7 @@ export default function CheckInPage() {
                     <FormControl>
                       <RadioGroup
                         onValueChange={field.onChange}
-                        defaultValue={field.value}
+                        value={field.value}
                         className="flex flex-col space-y-1"
                       >
                         {q.options.map(opt => (

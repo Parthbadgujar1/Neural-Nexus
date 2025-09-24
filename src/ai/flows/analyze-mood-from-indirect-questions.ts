@@ -14,7 +14,7 @@ import { moodQuestions } from '@/lib/mood-questions';
 const AnalyzeMoodInputSchema = z.object({
   answers: z
     .record(z.number())
-    .describe('A map of question IDs to answer scores (0, 2, 4).'),
+    .describe('A map of question IDs to answer scores (0-3).'),
 });
 export type AnalyzeMoodInput = z.infer<typeof AnalyzeMoodInputSchema>;
 
@@ -40,7 +40,7 @@ const prompt = ai.definePrompt({
   output: {schema: AnalyzeMoodOutputSchema},
   prompt: `You are an AI mental health assistant. Your role is to provide a gentle, supportive, and non-clinical analysis of a user's mood based on their answers to a self-check-in questionnaire.
 
-The user has provided answers to the following questions. The answers are scored with 0 for the most positive response, 2 for the neutral/middle response, and 4 for the most negative response. A higher total score indicates more distress.
+The user has provided answers to the following questions. The answers are scored from 0 for the most positive response to 3 for the most negative response. A higher total score indicates more distress.
 
 **Questions and Scoring Guide:**
 ${questionsText}
@@ -55,10 +55,10 @@ ${questionsText}
 1.  **Analyze the Answers:** Review the user's answers. Identify patterns and areas of concern (e.g., social isolation, high stress, low self-compassion, feelings of hopelessness).
 
 2.  **Determine Triage Level:** Based on the overall score and the severity of the answers, classify the user's state into one of four triage levels:
-    *   **low:** Generally positive outlook. Minimal concerns.
-    *   **moderate:** Some areas of concern are noted. Might be feeling a bit down or stressed.
-    *   **high:** Significant concerns are present across multiple areas. User is likely struggling.
-    *   **crisis:** Answers indicate extreme distress, overwhelming feelings, or potential crisis (e.g., feeling completely lost, detached, and isolated).
+    *   **low:** Generally positive outlook. Minimal concerns. (Scores 0-10)
+    *   **moderate:** Some areas of concern are noted. Might be feeling a bit down or stressed. (Scores 11-20)
+    *   **high:** Significant concerns are present across multiple areas. User is likely struggling. (Scores 21-30)
+    *   **crisis:** Answers indicate extreme distress, overwhelming feelings, or potential crisis (e.g., feeling completely lost, detached, and isolated). (Scores 31+)
 
 3.  **Write Summary and Recommendations:**
     *   Begin with an empathetic and validating statement.
