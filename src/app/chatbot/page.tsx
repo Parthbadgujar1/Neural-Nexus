@@ -31,11 +31,11 @@ export default function ChatbotPage() {
   const userAvatar = PlaceHolderImages.find((img) => img.id === 'user-avatar');
 
   useEffect(() => {
-    // Scroll to the bottom when a new message is added
+    // Scroll to the bottom when a new message is added or loading state changes
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, loading]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
