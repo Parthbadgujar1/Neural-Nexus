@@ -19,7 +19,7 @@ function ResourceGrid({ resources }: { resources: ImagePlaceholder[] }) {
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {resources.map((video) => (
         <div key={video.id} className="group relative overflow-hidden rounded-lg">
-          <Link href="#">
+          <Link href={`/resources/${video.id}`}>
             <Image
               src={video.imageUrl}
               alt={video.description}
