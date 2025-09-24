@@ -14,7 +14,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { LifeBuoy, Phone, Users, ShieldAlert } from 'lucide-react';
-import { Separator } from '../ui/separator';
 
 const emergencyContacts = [
     { name: 'National Crisis and Suicide Lifeline', number: '988', tel: '988' },
@@ -24,7 +23,6 @@ const emergencyContacts = [
 ]
 
 export default function SosButton() {
-  const [isOpen, setIsOpen] = useState(false);
   const [showContacts, setShowContacts] = useState(false);
 
   const handleSos = () => {
@@ -34,28 +32,28 @@ export default function SosButton() {
     // Here you would call a server action or API to trigger notifications.
   };
 
-  const handleClose = () => {
-    setIsOpen(false);
-    // Add a delay to reset the contact view after the dialog closes
-    setTimeout(() => {
-        setShowContacts(false);
-    }, 300);
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
+      // Add a delay to reset the contact view after the dialog closes
+      setTimeout(() => {
+          setShowContacts(false);
+      }, 300);
+    }
   }
 
   return (
-    <AlertDialog open={isOpen} onOpenChange={handleClose}>
+    <AlertDialog onOpenChange={handleOpenChange}>
       <AlertDialogTrigger asChild>
         <Button
           variant="destructive"
           size="lg"
           className="fixed bottom-6 right-6 z-20 h-16 w-16 rounded-full shadow-lg"
           aria-label="SOS Emergency Button"
-          onClick={() => setIsOpen(true)}
         >
           <LifeBuoy className="h-8 w-8" />
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent onEscapeKeyDown={handleClose}>
+      <AlertDialogContent>
         {!showContacts ? (
             <>
                 <AlertDialogHeader>
@@ -65,7 +63,7 @@ export default function SosButton() {
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                    <AlertDialogCancel onClick={handleClose}>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
                     <AlertDialogAction onClick={handleSos}>
                         Yes, I need help now
                     </AlertDialogAction>
@@ -104,7 +102,7 @@ export default function SosButton() {
                 </div>
 
                 <AlertDialogFooter>
-                    <AlertDialogCancel onClick={handleClose}>Close</AlertDialogCancel>
+                    <AlertDialogCancel>Close</AlertDialogCancel>
                 </AlertDialogFooter>
             </>
         )}
