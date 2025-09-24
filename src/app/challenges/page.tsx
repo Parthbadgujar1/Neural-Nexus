@@ -1,7 +1,6 @@
 // src/app/challenges/page.tsx
 'use client';
 
-import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
@@ -11,7 +10,7 @@ import {
 } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Progress } from '@/components/ui/progress';
-import { Zap } from 'lucide-react';
+import { PartyPopper, Zap } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 const dailyChallenges = [
@@ -26,10 +25,21 @@ const dailyChallenges = [
 export default function ChallengesPage() {
   const [completed, setCompleted] = useState<Record<string, boolean>>({});
   const [progress, setProgress] = useState(0);
+  const [allDone, setAllDone] = useState(false);
 
   useEffect(() => {
     const completedCount = Object.values(completed).filter(Boolean).length;
-    setProgress((completedCount / dailyChallenges.length) * 100);
+    const newProgress = (completedCount / dailyChallenges.length) * 100;
+    setProgress(newProgress);
+    
+    if (newProgress === 100) {
+        // Use a timeout to allow the progress bar to animate to 100% first
+        const timer = setTimeout(() => setAllDone(true), 500);
+        return () => clearTimeout(timer);
+    } else {
+        setAllDone(false);
+    }
+
   }, [completed]);
 
   const toggleCompletion = (id: string) => {
@@ -61,15 +71,22 @@ export default function ChallengesPage() {
                     {Math.round(progress)}%
                 </span>
             </div>
-            <Progress value={progress} className="transition-all" />
+            <Progress value={progress} className="transition-all duration-500 ease-out" />
           </div>
 
           <div className="space-y-4">
+            {allDone && (
+              <div className="flex flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-primary bg-accent/50 p-8 text-center animate-in fade-in zoom-in-95 duration-500">
+                <PartyPopper className="h-12 w-12 text-primary" />
+                <p className="text-xl font-bold text-primary-foreground">You did it! You crushed all your goals today!</p>
+                <p className="text-muted-foreground">Keep up the amazing work.</p>
+              </div>
+            )}
             {dailyChallenges.map((challenge) => (
               <div
                 key={challenge.id}
                 className={`flex items-center space-x-4 rounded-md border p-4 transition-all duration-300 ${
-                  completed[challenge.id] ? 'bg-accent' : 'bg-transparent'
+                  completed[challenge.id] ? 'bg-accent border-primary/50' : 'bg-transparent'
                 }`}
               >
                 <Checkbox
@@ -80,7 +97,7 @@ export default function ChallengesPage() {
                 />
                 <label
                   htmlFor={challenge.id}
-                  className={`flex-1 text-sm font-medium leading-none transition-all duration-300 ${
+                  className={`flex-1 cursor-pointer text-sm font-medium leading-none transition-colors duration-300 ${
                     completed[challenge.id] ? 'text-muted-foreground' : ''
                   }`}
                 >
