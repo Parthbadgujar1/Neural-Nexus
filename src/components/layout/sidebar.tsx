@@ -7,6 +7,7 @@ import {
   ClipboardList,
   Home,
   LifeBuoy,
+  Settings,
   Video,
   Zap,
 } from 'lucide-react';
@@ -22,8 +23,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { PlaceHolderImages, type ImagePlaceholder } from '@/lib/placeholder-images';
-import { useEffect, useState } from 'react';
+import { useAuth } from '@/hooks/use-auth';
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
@@ -36,11 +36,12 @@ const navItems = [
 
 export default function AppSidebar() {
   const pathname = usePathname();
-  const [userAvatar, setUserAvatar] = useState<ImagePlaceholder | undefined>();
-
-  useEffect(() => {
-    setUserAvatar(PlaceHolderImages.find((img) => img.id === 'user-avatar'));
-  }, []);
+  const { user } = useAuth();
+  
+  const getInitials = (name?: string | null) => {
+    if (!name) return 'U';
+    return name.split(' ').map(n => n[0]).join('').toUpperCase();
+  }
 
   return (
     <div className="flex h-full flex-col">
@@ -79,10 +80,10 @@ export default function AppSidebar() {
             <SidebarMenuButton asChild isActive={pathname === '/settings'} tooltip="Settings">
               <Link href="/settings">
                 <Avatar className="h-7 w-7">
-                  {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt="User Avatar" />}
-                  <AvatarFallback>U</AvatarFallback>
+                  {user?.photoURL && <AvatarImage src={user.photoURL} alt={user.displayName || 'User Avatar'} />}
+                  <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
                 </Avatar>
-                <span>Jane Doe</span>
+                <span>{user?.displayName || 'Settings'}</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

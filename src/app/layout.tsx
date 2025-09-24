@@ -10,6 +10,7 @@ import {
 import AppSidebar from '@/components/layout/sidebar';
 import AppHeader from '@/components/layout/header';
 import { Toaster } from '@/components/ui/toaster';
+import { AuthProvider } from '@/hooks/use-auth';
 
 export const metadata: Metadata = {
   title: 'Mind Bloom',
@@ -38,18 +39,20 @@ export default function RootLayout({
           'font-body'
         )}
       >
-        <SidebarProvider>
-          <Sidebar>
-            <SidebarContent>
-              <AppSidebar />
-            </SidebarContent>
-          </Sidebar>
-          <SidebarInset>
-            <AppHeader />
-            <main className="p-4 lg:p-6">{children}</main>
-          </SidebarInset>
-        </SidebarProvider>
-        <Toaster />
+        <AuthProvider>
+          <SidebarProvider>
+            <Sidebar>
+              <SidebarContent>
+                <AppSidebar />
+              </SidebarContent>
+            </Sidebar>
+            <SidebarInset>
+              <AppHeader />
+              <main className="p-4 lg:p-6">{children}</main>
+            </SidebarInset>
+          </SidebarProvider>
+          <Toaster />
+        </AuthProvider>
       </body>
     </html>
   );

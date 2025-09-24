@@ -103,14 +103,18 @@ const SidebarProvider = React.forwardRef<
         }
 
         // This sets the cookie to keep the sidebar state.
-        document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
+        if (typeof window !== 'undefined') {
+            document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
+        }
       },
       [setOpenProp, open]
     )
     
     // On mount, re-evaluate the initial state from the cookie
     React.useEffect(() => {
-        _setOpen(getInitialOpenState());
+        if(isMounted) {
+            _setOpen(getInitialOpenState());
+        }
     }, [isMounted]);
 
 
@@ -205,6 +209,14 @@ const Sidebar = React.forwardRef<
     ref
   ) => {
     const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+    const { user, loading } = useAuth()
+    const pathname = usePathname()
+    const isAuthPage = pathname === '/login' || pathname === '/signup'
+
+    if (!user || loading || isAuthPage) {
+        return null;
+    }
+    
 
     if (collapsible === "none") {
       return (
@@ -293,6 +305,13 @@ const SidebarTrigger = React.forwardRef<
   React.ComponentProps<typeof Button>
 >(({ className, onClick, ...props }, ref) => {
   const { toggleSidebar } = useSidebar()
+  const { user, loading } = useAuth()
+  const pathname = usePathname()
+  const isAuthPage = pathname === '/login' || pathname === '/signup'
+
+  if (!user || loading || isAuthPage) {
+    return null
+  }
 
   return (
     <Button
@@ -347,6 +366,27 @@ const SidebarInset = React.forwardRef<
   HTMLDivElement,
   React.ComponentProps<"main">
 >(({ className, ...props }, ref) => {
+  const { user, loading } = useAuth()
+  const pathname = usePathname()
+  const isAuthPage = pathname === '/login' || pathname === '/signup'
+  
+  if (!user && !isAuthPage && !loading) {
+    return null;
+  }
+  
+  if (isAuthPage) {
+    return (
+        <main
+            ref={ref}
+            className={cn(
+                "relative flex min-h-svh flex-1 flex-col bg-background",
+                className
+            )}
+            {...props}
+        />
+    )
+  }
+
   return (
     <main
       ref={ref}
@@ -764,6 +804,10 @@ const SidebarMenuSubButton = React.forwardRef<
 })
 SidebarMenuSubButton.displayName = "SidebarMenuSubButton"
 
+// Adding useAuth import
+import { useAuth } from "@/hooks/use-auth"
+import { usePathname } from "next/navigation"
+
 export {
   Sidebar,
   SidebarContent,
@@ -790,5 +834,3 @@ export {
   SidebarTrigger,
   useSidebar,
 }
-
-    
