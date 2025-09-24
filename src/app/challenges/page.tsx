@@ -78,7 +78,7 @@ export default function ChallengesPage() {
             {allDone && (
               <div className="flex flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-primary bg-accent/50 p-8 text-center animate-in fade-in zoom-in-95 duration-500">
                 <PartyPopper className="h-12 w-12 text-primary" />
-                <p className="text-xl font-bold text-primary-foreground">You did it! You crushed all your goals today!</p>
+                <p className="text-xl font-bold text-primary">You did it! You crushed all your goals today!</p>
                 <p className="text-muted-foreground">Keep up the amazing work.</p>
               </div>
             )}
