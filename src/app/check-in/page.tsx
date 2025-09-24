@@ -144,10 +144,10 @@ export default function CheckInPage() {
                 </AccordionTrigger>
                 <AccordionContent className="px-4">
                   <ul className="list-disc pl-5 text-muted-foreground space-y-1">
-                    <li><span className="font-semibold">Low (0-10):</span> Generally positive outlook with minimal concerns.</li>
-                    <li><span className="font-semibold">Moderate (11-20):</span> Some areas of concern noted; might be feeling down or stressed.</li>
-                    <li><span className="font-semibold">High (21-30):</span> Significant concerns present; user is likely struggling.</li>
-                    <li><span className="font-semibold">Crisis (31+):</span> Answers indicate extreme distress or potential crisis.</li>
+                    <li><span className="font-semibold">Low (0-20):</span> Generally positive outlook with minimal concerns.</li>
+                    <li><span className="font-semibold">Moderate (21-40):</span> Some areas of concern noted; might be feeling down or stressed.</li>
+                    <li><span className="font-semibold">High (41-60):</span> Significant concerns present; user is likely struggling.</li>
+                    <li><span className="font-semibold">Crisis (61+):</span> Answers indicate extreme distress or potential crisis.</li>
                   </ul>
                 </AccordionContent>
               </AccordionItem>
@@ -174,9 +174,9 @@ export default function CheckInPage() {
                 <AccordionTrigger className="py-4 hover:no-underline">View Your Answers</AccordionTrigger>
                 <AccordionContent>
                   <ul className="space-y-4 pt-2">
-                    {moodQuestions.map((q) => (
+                    {moodQuestions.map((q, index) => (
                       <li key={q.id} className="border-t pt-4">
-                        <p className="font-semibold text-sm">{q.text}</p>
+                        <p className="font-semibold text-sm">{index + 1}. {q.text}</p>
                         <p className="text-sm text-muted-foreground mt-1">
                           &rarr; {q.options.find(opt => opt.value.toString() === submittedAnswers[q.id])?.label || <span className="italic">Not answered</span>}
                         </p>
@@ -218,9 +218,9 @@ export default function CheckInPage() {
                 render={({ field }) => (
                   <FormItem 
                     className="space-y-4 rounded-lg border p-6 animate-in fade-in-50 slide-in-from-bottom-10 duration-700 hover:border-primary/50"
-                    style={{ animationDelay: `${index * 100}ms`, animationFillMode: 'backwards' }}
+                    style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'backwards' }}
                   >
-                    <FormLabel className="text-base">{q.text}</FormLabel>
+                    <FormLabel className="text-base font-semibold">{index + 1}. {q.text}</FormLabel>
                     <FormControl>
                       <RadioGroup
                         onValueChange={field.onChange}

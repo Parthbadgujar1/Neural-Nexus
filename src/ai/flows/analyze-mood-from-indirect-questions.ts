@@ -56,10 +56,10 @@ ${questionsText}
 1.  **Analyze the Answers:** Review the user's answers. Identify patterns and areas of concern (e.g., social isolation, high stress, low self-compassion, feelings of hopelessness). If the user skipped questions, acknowledge this in your summary.
 
 2.  **Determine Triage Level:** Based on the overall score from the *answered questions* and the severity of those answers, classify the user's state into one of four triage levels. Adjust your scoring range mentally based on the number of questions answered, but the labels remain the same:
-    *   **low:** Generally positive outlook. Minimal concerns. (Approx. scores 0-10 for a full survey)
-    *   **moderate:** Some areas of concern are noted. Might be feeling a bit down or stressed. (Approx. scores 11-20 for a full survey)
-    *   **high:** Significant concerns are present across multiple areas. User is likely struggling. (Approx. scores 21-30 for a full survey)
-    *   **crisis:** Answers indicate extreme distress, overwhelming feelings, or potential crisis (e.g., feeling completely lost, detached, and isolated). (Approx. scores 31+ for a full survey)
+    *   **low:** Generally positive outlook. Minimal concerns. (Approx. scores 0-20 for a full survey)
+    *   **moderate:** Some areas of concern are noted. Might be feeling a bit down or stressed. (Approx. scores 21-40 for a full survey)
+    *   **high:** Significant concerns are present across multiple areas. User is likely struggling. (Approx. scores 41-60 for a full survey)
+    *   **crisis:** Answers indicate extreme distress, overwhelming feelings, or potential crisis (e.g., feeling completely lost, detached, and isolated). (Approx. scores 61+ for a full survey)
 
 3.  **Write Summary and Recommendations:**
     *   Begin with an empathetic and validating statement.

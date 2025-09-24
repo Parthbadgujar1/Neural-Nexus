@@ -126,5 +126,135 @@ export const moodQuestions: MoodQuestion[] = [
         { value: 2, label: "I'm having trouble falling or staying asleep." },
         { value: 3, "label": "My sleep has been consistently poor and un-restful." }
     ]
+  },
+  {
+    id: 'q13',
+    text: "How would you describe your current work-life balance?",
+    options: [
+        { value: 0, label: "Well-balanced; I have clear boundaries between work and personal life." },
+        { value: 1, label: "It's okay, but work sometimes bleeds into my personal time." },
+        { value: 2, label: "My work and personal life are often blurred and unbalanced." },
+        { value: 3, label: "Work completely dominates my life; there is no balance." }
+    ]
+  },
+  {
+    id: 'q14',
+    text: "How creative or inspired have you felt lately?",
+    options: [
+        { value: 0, label: "I feel full of new ideas and creative energy." },
+        { value: 1, label: "I have moments of inspiration, but they are infrequent." },
+        { value: 2, label: "I feel creatively blocked or uninspired." },
+        { value: 3, label: "I feel completely drained of any creative impulse." }
+    ]
+  },
+  {
+    id: 'q15',
+    text: "How have you been managing your finances recently?",
+    options: [
+        { value: 0, label: "I feel financially secure and in control." },
+        { value: 1, label: "I'm managing, but I have some financial worries." },
+        { value: 2, label: "I feel stressed and anxious about my financial situation." },
+        { value: 3, label: "My financial situation feels overwhelming and out of control." }
+    ]
+  },
+  {
+    id: 'q16',
+    text: "How satisfied are you with your personal growth and learning?",
+    options: [
+        { value: 0, label: "I'm actively learning and growing, and I feel good about it." },
+        { value: 1, label: "I'm making some progress, but I'd like to do more." },
+        { value: 2, label: "I feel stagnant and haven't had much opportunity for growth." },
+        { value: 3, label: "I feel like I'm moving backward or am completely stuck." }
+    ]
+  },
+  {
+    id: 'q17',
+    text: "How would you rate your ability to handle unexpected challenges?",
+    options: [
+        { value: 0, label: "I feel resilient and confident in my ability to adapt." },
+        { value: 1, label: "I can handle them, but they cause me significant stress." },
+        { value: 2, label: "I find it very difficult to cope when things don't go as planned." },
+        { value: 3, label: "I fall apart or shut down when faced with the unexpected." }
+    ]
+  },
+  {
+    id: 'q18',
+    text: "How connected do you feel to the world around you (nature, community, etc.)?",
+    options: [
+        { value: 0, label: "I feel a strong sense of belonging and connection." },
+        { value: 1, label: "I feel somewhat connected, but it could be stronger." },
+        { value: 2, label: "I mostly feel disconnected from my surroundings." },
+        { value: 3, label: "I feel completely adrift and disconnected from everything." }
+    ]
+  },
+  {
+    id: 'q19',
+    text: "How are you feeling about your body and physical health?",
+    options: [
+        { value: 0, label: "I feel strong, healthy, and comfortable in my body." },
+        { value: 1, label: "I'm generally healthy but have some minor concerns." },
+        { value: 2, label: "I have persistent worries about my physical health." },
+        { value: 3, label: "I feel my body is letting me down or is in poor health." }
+    ]
+  },
+  {
+    id: 'q20',
+    text: "How much time have you spent doing things 'just for fun'?",
+    options: [
+        { value: 0, label: "I make regular time for play and fun." },
+        { value: 1, label: "I have some fun, but it's not a priority." },
+        { value: 2, label: "It's rare for me to do something just for the fun of it." },
+        { value: 3, label: "I can't remember the last time I did something purely for fun." }
+    ]
+  },
+  {
+    id: 'q21',
+    text: "How easily have you been able to forgive yourself for mistakes?",
+    options: [
+        { value: 0, label: "I see mistakes as learning opportunities and move on easily." },
+        { value: 1, label: "I'm hard on myself at first but can eventually let it go." },
+        { value: 2, label: "I tend to dwell on my mistakes for a long time." },
+        { value: 3, label: "I am unable to forgive myself and ruminate on my failings." }
+    ]
+  },
+  {
+    id: 'q22',
+    text: "How would you describe your living environment?",
+    options: [
+        { value: 0, label: "It's a comfortable, organized, and calming space." },
+        { value: 1, label: "It's mostly fine, though a bit cluttered or chaotic at times." },
+        { value: 2, label: "It's disorganized and often a source of stress." },
+        { value: 3, label: "My environment feels chaotic, stressful, and out of my control." }
+    ]
+  },
+  {
+    id: 'q23',
+    text: "How often do you feel a sense of gratitude?",
+    options: [
+        { value: 0, label: "I feel grateful for many things every day." },
+        { value: 1, label: "I occasionally pause to feel grateful." },
+        { value: 2, label: "I find it difficult to find things to be grateful for." },
+        { value: 3, label: "The concept of gratitude feels very distant to me right now." }
+    ]
+  },
+  {
+    id: 'q24',
+    text: "How much do you feel you are living in alignment with your personal values?",
+    options: [
+        { value: 0, label: "I feel my actions are a true reflection of my core values." },
+        { value: 1, label: "I try to live by my values, but sometimes I compromise." },
+        { value: 2, label: "I often feel a conflict between my actions and my values." },
+        { value: 3, label: "I feel completely disconnected from my own values." }
+    ]
+  },
+  {
+    id: 'q25',
+    text: "How would you describe your ability to be alone without feeling lonely?",
+    options: [
+        { value: 0, label: "I cherish my alone time and feel content in solitude." },
+        { value: 1, label: "I'm okay with being alone for short periods." },
+        { value: 2, label: "I feel anxious or lonely when I'm by myself." },
+        { value: 3, label: "I actively avoid being alone because the loneliness is too strong." }
+    ]
   }
 ];
