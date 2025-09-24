@@ -1,25 +1,152 @@
 // src/app/chatbot/page.tsx
+'use client';
+
+import { enhanceChatbotConversation } from '@/ai/flows/enhance-chatbot-conversations';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { cn } from '@/lib/utils';
+import { Bot, Send, User } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+
+type Message = {
+  role: 'user' | 'assistant';
+  content: string;
+};
 
 export default function ChatbotPage() {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const userAvatar = PlaceHolderImages.find((img) => img.id === 'user-avatar');
+
+  useEffect(() => {
+    // Scroll to the bottom when a new message is added
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim() || loading) return;
+
+    const userMessage: Message = { role: 'user', content: input };
+    setMessages((prev) => [...prev, userMessage]);
+    setInput('');
+    setLoading(true);
+
+    try {
+      const messageHistory = messages
+        .map((msg) => `${msg.role}: ${msg.content}`)
+        .join('\n');
+
+      const response = await enhanceChatbotConversation({
+        userId: '12345',
+        sessionId: 'session-abc',
+        latestUserMessage: input,
+        messageHistory: messageHistory,
+        consentForTranscript: true,
+      });
+
+      const assistantMessage: Message = {
+        role: 'assistant',
+        content: response.enhancedResponse,
+      };
+      setMessages((prev) => [...prev, assistantMessage]);
+    } catch (error) {
+      console.error('Error enhancing conversation:', error);
+      const errorMessage: Message = {
+        role: 'assistant',
+        content: "I'm having trouble connecting right now. Please try again later.",
+      };
+      setMessages((prev) => [...prev, errorMessage]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="flex flex-col gap-4">
-      <Card>
+    <div className="flex h-[calc(100vh-8rem)] flex-col">
+      <Card className="flex flex-1 flex-col">
         <CardHeader>
-          <CardTitle>Chatbot</CardTitle>
+          <CardTitle>AI Chatbot</CardTitle>
           <CardDescription>
-            This is the chatbot page. Content will be added soon.
+            Your confidential space to talk. I'm here to listen.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <p>Chatbot functionality will be implemented here.</p>
+        <CardContent ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto pr-4">
+          {messages.map((message, index) => (
+            <div
+              key={index}
+              className={cn(
+                'flex items-start gap-3',
+                message.role === 'user' ? 'justify-end' : 'justify-start'
+              )}
+            >
+              {message.role === 'assistant' && (
+                <Avatar className="h-9 w-9 border">
+                  <AvatarFallback>
+                    <Bot />
+                  </AvatarFallback>
+                </Avatar>
+              )}
+              <div
+                className={cn(
+                  'max-w-md rounded-lg p-3',
+                  message.role === 'user'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted'
+                )}
+              >
+                <p>{message.content}</p>
+              </div>
+              {message.role === 'user' && (
+                <Avatar className="h-9 w-9 border">
+                  {userAvatar && <AvatarImage src={userAvatar.imageUrl} />}
+                  <AvatarFallback>
+                    <User />
+                  </AvatarFallback>
+                </Avatar>
+              )}
+            </div>
+          ))}
+           {loading && (
+            <div className="flex items-start gap-3 justify-start">
+              <Avatar className="h-9 w-9 border">
+                <AvatarFallback>
+                  <Bot />
+                </AvatarFallback>
+              </Avatar>
+              <div className="max-w-md rounded-lg p-3 bg-muted">
+                <div className="h-4 w-24 animate-pulse rounded-md bg-background"></div>
+              </div>
+            </div>
+          )}
         </CardContent>
+        <CardFooter className="border-t pt-6">
+          <form onSubmit={handleSendMessage} className="flex w-full gap-2">
+            <Input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Type your message..."
+              disabled={loading}
+            />
+            <Button type="submit" disabled={loading || !input.trim()}>
+              <Send />
+            </Button>
+          </form>
+        </CardFooter>
       </Card>
     </div>
   );
