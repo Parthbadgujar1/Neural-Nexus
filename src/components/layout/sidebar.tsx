@@ -1,3 +1,4 @@
+// src/components/layout/sidebar.tsx
 'use client';
 
 import {
@@ -6,7 +7,6 @@ import {
   ClipboardList,
   Home,
   LifeBuoy,
-  Settings,
   Video,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -22,6 +22,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useEffect, useState } from 'react';
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
@@ -32,8 +33,13 @@ const navItems = [
 ];
 
 export default function AppSidebar() {
-  const pathname = usePathname();
+  const currentPathname = usePathname();
+  const [pathname, setPathname] = useState('');
   const userAvatar = PlaceHolderImages.find((img) => img.id === 'user-avatar');
+
+  useEffect(() => {
+    setPathname(currentPathname);
+  }, [currentPathname]);
 
   return (
     <div className="flex h-full flex-col">
