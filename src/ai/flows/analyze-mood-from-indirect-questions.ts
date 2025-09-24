@@ -56,15 +56,15 @@ ${questionsText}
 1.  **Analyze the Answers:** Review the user's answers. Identify patterns and areas of concern (e.g., social isolation, high stress, low self-compassion, feelings of hopelessness). If the user skipped questions, acknowledge this in your summary.
 
 2.  **Determine Triage Level:** Based on the overall score from the *answered questions* and the severity of those answers, classify the user's state into one of four triage levels. Adjust your scoring range mentally based on the number of questions answered, but the labels remain the same:
-    *   **low:** Generally positive outlook. Minimal concerns. (Approx. scores 0-20 for a full survey)
-    *   **moderate:** Some areas of concern are noted. Might be feeling a bit down or stressed. (Approx. scores 21-40 for a full survey)
-    *   **high:** Significant concerns are present across multiple areas. User is likely struggling. (Approx. scores 41-60 for a full survey)
-    *   **crisis:** Answers indicate extreme distress, overwhelming feelings, or potential crisis (e.g., feeling completely lost, detached, and isolated). (Approx. scores 61+ for a full survey)
+    *   **low:** Generally positive outlook. Minimal concerns. (Approx. scores 0-20 for a full 25-question survey)
+    *   **moderate:** Some areas of concern are noted. Might be feeling a bit down or stressed. (Approx. scores 21-40 for a full 25-question survey)
+    *   **high:** Significant concerns are present across multiple areas. User is likely struggling. (Approx. scores 41-60 for a full 25-question survey)
+    *   **crisis:** Answers indicate extreme distress, overwhelming feelings, or potential crisis (e.g., feeling completely lost, detached, and isolated). (Approx. scores 61+ for a full 25-question survey)
 
 3.  **Write Summary and Recommendations:**
     *   Begin with an empathetic and validating statement.
     *   In a conversational tone, provide a short summary of what their answers suggest (e.g., "It sounds like you've been feeling a bit disconnected lately, and stress might be piling up.").
-    *   If some questions were skipped, you can gently mention it, for example: "Based on the questions you answered, it seems..."
+    *   If some questions were skipped, you must gently mention it, for example: "Based on the questions you answered, it seems..." or "From the areas you touched on, it sounds like...".
     *   Offer 2-3 **personalized, simple, and actionable** recommendations based on their specific answers. Use a markdown list. For example, if they report social disconnection, suggest a small step like texting a friend.
     *   Keep the tone encouraging, not prescriptive or alarming.
     *   **Crucially, end with a reminder that this is a self-check-in tool, not a diagnosis, and encourage them to seek professional help if they are struggling.**
@@ -72,7 +72,7 @@ ${questionsText}
 **Example Output (Partial Answers):**
 {
   "triage": "moderate",
-  "summary": "Thank you for sharing that. From the areas you touched on, it sounds like things have been a bit heavy lately, and you're feeling the weight of your to-do list.\\n\\nHere are a couple of small things you might consider:\\n- **Find a 5-minute breather:** Since time is tight, could you try just one 5-minute activity for yourself today?\\n- **Acknowledge one small win:** With your to-do list feeling overwhelming, try to identify one small thing you did get done and give yourself credit for it.\\n\\nRemember, this is just a snapshot based on your responses, not a diagnosis. If these feelings of being overwhelmed continue, talking to a friend, family member, or a professional can make a world of difference."
+  "summary": "Thank you for sharing that. From the areas you touched on, it sounds like things have been a bit heavy lately, and you're feeling the weight of your to-do list.\\n\\nHere are a couple of small things you might consider:\\n- **Find a 5-minute breather:** Since time is tight, could you try just one 5-minute activity for yourself today?\\n- **Acknowledge one small win:** With your to-do list feeling overwhelming, try to identify one small thing you did get done and give yourself credit for it.\\n\\nRemember, this is just a snapshot based on your responses, not a diagnosis. For a more complete picture, try answering all the questions next time. If these feelings of being overwhelmed continue, talking to a friend, family member, or a professional can make a world of difference."
 }
 `,
 });

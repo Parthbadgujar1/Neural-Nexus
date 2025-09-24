@@ -60,8 +60,10 @@ export default function CheckInPage() {
     const answers = Object.entries(data).reduce((acc, [key, value]) => {
       if (value !== undefined) {
         const parsedValue = parseInt(value, 10);
-        acc[key] = isNaN(parsedValue) ? 0 : parsedValue;
-        answeredCount++;
+        if (!isNaN(parsedValue)) {
+            acc[key] = parsedValue;
+            answeredCount++;
+        }
       }
       return acc;
     }, {} as Record<string, number>);
@@ -99,7 +101,7 @@ export default function CheckInPage() {
       case 'moderate':
         return 'bg-yellow-400/10 border-yellow-500 text-yellow-600';
       default:
-        return 'bg-green-400/10 border-green-500 text-green-600';
+        return 'bg-purple-400/10 border-purple-500 text-purple-600';
     }
   }
 
@@ -149,6 +151,7 @@ export default function CheckInPage() {
                     <li><span className="font-semibold">High (41-60):</span> Significant concerns present; user is likely struggling.</li>
                     <li><span className="font-semibold">Crisis (61+):</span> Answers indicate extreme distress or potential crisis.</li>
                   </ul>
+                   <p className="mt-2 text-xs text-muted-foreground">*Score ranges are approximate for a fully completed reflection.</p>
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
@@ -174,14 +177,20 @@ export default function CheckInPage() {
                 <AccordionTrigger className="py-4 hover:no-underline">View Your Answers</AccordionTrigger>
                 <AccordionContent>
                   <ul className="space-y-4 pt-2">
-                    {moodQuestions.map((q, index) => (
-                      <li key={q.id} className="border-t pt-4">
-                        <p className="font-semibold text-sm">{index + 1}. {q.text}</p>
-                        <p className="text-sm text-muted-foreground mt-1">
-                          &rarr; {q.options.find(opt => opt.value.toString() === submittedAnswers[q.id])?.label || <span className="italic">Not answered</span>}
-                        </p>
-                      </li>
-                    ))}
+                    {moodQuestions.map((q, index) => {
+                      const answer = submittedAnswers[q.id];
+                      const isAnswered = answer !== undefined;
+                      const answerLabel = isAnswered ? q.options.find(opt => opt.value.toString() === answer)?.label : "Not answered";
+
+                      return (
+                        <li key={q.id} className={cn("border-t pt-4", !isAnswered && "opacity-60")}>
+                          <p className="font-semibold text-sm">{index + 1}. {q.text}</p>
+                          <p className={cn("text-sm mt-1", isAnswered ? "text-muted-foreground" : "font-semibold text-destructive")}>
+                            &rarr; {answerLabel}
+                          </p>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </AccordionContent>
               </AccordionItem>
@@ -194,7 +203,7 @@ export default function CheckInPage() {
         </CardContent>
         <CardFooter className="justify-center">
           <Button onClick={handleRestart}>Take Again</Button>
-        </CardFooter>.
+        </CardFooter>
       </Card>
     );
   }
@@ -217,7 +226,7 @@ export default function CheckInPage() {
                 name={q.id as keyof FormValues}
                 render={({ field }) => (
                   <FormItem 
-                    className="space-y-4 rounded-lg border p-6 animate-in fade-in-50 slide-in-from-bottom-10 duration-700 hover:border-primary/50"
+                    className="space-y-4 rounded-lg border p-6 transition-all duration-300 animate-in fade-in-50 slide-in-from-bottom-10 hover:border-primary/50"
                     style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'backwards' }}
                   >
                     <FormLabel className="text-base font-semibold">{index + 1}. {q.text}</FormLabel>
@@ -234,7 +243,7 @@ export default function CheckInPage() {
                             </FormControl>
                             <FormLabel 
                                 htmlFor={`${q.id}-${opt.value}`}
-                                className="flex-1 cursor-pointer rounded-md border-2 border-muted bg-popover p-4 font-normal transition-all hover:scale-105 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:scale-105 peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                                className="flex-1 cursor-pointer rounded-md border-2 border-muted bg-popover p-4 font-normal transition-all duration-200 ease-in-out hover:scale-[1.02] hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:scale-[1.02] peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
                             >
                               {opt.label}
                             </FormLabel>
