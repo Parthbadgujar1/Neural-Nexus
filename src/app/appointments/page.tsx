@@ -89,13 +89,16 @@ const initialUpcomingAppointments = [
   },
 ];
 
-const initialPastAppointments = [
+type PastAppointment = AppointmentFormValues & { notes: string };
+
+const initialPastAppointments: PastAppointment[] = [
   {
     id: 3,
     counselor: 'Komal Kadam',
     date: new Date(new Date().setDate(new Date().getDate() - 7)),
     time: '11:00 AM',
     type: 'Video Call' as const,
+    notes: 'Discussed strategies for managing stress. Client responded well to mindfulness exercises. Recommended daily 5-minute meditation. Follow-up next week to check progress.'
   },
 ];
 
@@ -107,6 +110,8 @@ export default function AppointmentsPage() {
   const [editingAppointment, setEditingAppointment] = useState<
     AppointmentFormValues | undefined
   >();
+  const [isNotesOpen, setIsNotesOpen] = useState(false);
+  const [selectedNotes, setSelectedNotes] = useState<PastAppointment | null>(null);
 
   const form = useForm<AppointmentFormValues>({
     resolver: zodResolver(appointmentSchema),
@@ -149,6 +154,11 @@ export default function AppointmentsPage() {
     });
     setEditingAppointment(undefined);
     setIsFormOpen(true);
+  };
+
+  const handleViewNotes = (appointment: PastAppointment) => {
+    setSelectedNotes(appointment);
+    setIsNotesOpen(true);
   };
 
   return (
@@ -391,7 +401,7 @@ export default function AppointmentsPage() {
                         {appt.type})
                       </p>
                     </div>
-                    <Button variant="ghost">View Notes</Button>
+                    <Button variant="ghost" onClick={() => handleViewNotes(appt)}>View Notes</Button>
                   </li>
                 ))}
             </ul>
@@ -402,6 +412,26 @@ export default function AppointmentsPage() {
           )}
         </CardContent>
       </Card>
+      
+      <Dialog open={isNotesOpen} onOpenChange={setIsNotesOpen}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Session Notes</DialogTitle>
+                {selectedNotes && (
+                    <DialogDescription>
+                        For your appointment with {selectedNotes.counselor} on {format(selectedNotes.date, 'MMMM d, yyyy')}.
+                    </DialogDescription>
+                )}
+            </DialogHeader>
+            <div className="prose prose-sm max-w-none rounded-md border bg-muted/50 p-4">
+               <p>{selectedNotes?.notes}</p>
+            </div>
+            <DialogFooter>
+                <Button onClick={() => setIsNotesOpen(false)}>Close</Button>
+            </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
     </div>
   );
 }
