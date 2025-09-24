@@ -128,6 +128,15 @@ const initialPastAppointments: PastAppointment[] = [
   },
 ];
 
+const avatarColors = [
+  'bg-blue-200 text-blue-800',
+  'bg-green-200 text-green-800',
+  'bg-yellow-200 text-yellow-800',
+  'bg-orange-200 text-orange-800',
+  'bg-purple-200 text-purple-800',
+  'bg-pink-200 text-pink-800'
+];
+
 export default function AppointmentsPage() {
   const [upcoming, setUpcoming] = useState(initialUpcomingAppointments);
   const [past, setPast] = useState(initialPastAppointments);
@@ -297,9 +306,9 @@ export default function AppointmentsPage() {
           </Dialog>
         </CardHeader>
         <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {counselors.map((counselor) => (
+          {counselors.map((counselor, index) => (
             <div key={counselor.id} className="flex items-center gap-4 rounded-lg border p-4 cursor-pointer hover:bg-accent transition-colors" onClick={() => handleViewCounselorInfo(counselor)}>
-              <Avatar className="h-16 w-16 border-2 border-primary/50 text-xl">
+              <Avatar className={cn("h-16 w-16 text-xl", avatarColors[index % avatarColors.length])}>
                 <AvatarFallback>{getInitials(counselor.name)}</AvatarFallback>
               </Avatar>
               <div>
@@ -465,7 +474,7 @@ export default function AppointmentsPage() {
           <DialogContent>
               <DialogHeader>
                   <div className="flex items-center gap-4">
-                      <Avatar className="h-20 w-20 border-2 border-primary/50 text-2xl">
+                      <Avatar className={cn("h-20 w-20 text-2xl", selectedCounselor ? avatarColors[counselors.findIndex(c => c.id === selectedCounselor.id) % avatarColors.length] : '')}>
                           <AvatarFallback>{selectedCounselor ? getInitials(selectedCounselor.name) : ''}</AvatarFallback>
                       </Avatar>
                       <div>
