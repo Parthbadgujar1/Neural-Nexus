@@ -69,10 +69,29 @@ const SidebarProvider = React.forwardRef<
   ) => {
     const isMobile = useIsMobile()
     const [openMobile, setOpenMobile] = React.useState(false)
+    const [isMounted, setIsMounted] = React.useState(false)
 
+    // Set initial state from cookie only on client-side
+    const getInitialOpenState = () => {
+      if (typeof window === 'undefined') {
+        return defaultOpen;
+      }
+      const cookieValue = document.cookie
+        .split('; ')
+        .find((row) => row.startsWith(`${SIDEBAR_COOKIE_NAME}=`))
+        ?.split('=')[1];
+      
+      return cookieValue ? cookieValue === 'true' : defaultOpen;
+    }
+
+    const [_open, _setOpen] = React.useState(getInitialOpenState())
+
+    React.useEffect(() => {
+      setIsMounted(true)
+    }, [])
+    
     // This is the internal state of the sidebar.
     // We use openProp and setOpenProp for control from outside the component.
-    const [_open, _setOpen] = React.useState(defaultOpen)
     const open = openProp ?? _open
     const setOpen = React.useCallback(
       (value: boolean | ((value: boolean) => boolean)) => {
@@ -88,6 +107,12 @@ const SidebarProvider = React.forwardRef<
       },
       [setOpenProp, open]
     )
+    
+    // On mount, re-evaluate the initial state from the cookie
+    React.useEffect(() => {
+        _setOpen(getInitialOpenState());
+    }, [isMounted]);
+
 
     // Helper to toggle the sidebar.
     const toggleSidebar = React.useCallback(() => {
@@ -128,6 +153,10 @@ const SidebarProvider = React.forwardRef<
       }),
       [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
     )
+
+    if (!isMounted) {
+      return null;
+    }
 
     return (
       <SidebarContext.Provider value={contextValue}>
@@ -761,3 +790,5 @@ export {
   SidebarTrigger,
   useSidebar,
 }
+
+    
