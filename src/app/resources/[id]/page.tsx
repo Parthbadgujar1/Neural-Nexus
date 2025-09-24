@@ -1,6 +1,4 @@
 // src/app/resources/[id]/page.tsx
-'use client';
-
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,10 +6,12 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { ArrowLeft } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
 
-export default function ResourceDetailPage() {
-  const params = useParams();
+type ResourceDetailPageProps = {
+  params: { id: string };
+};
+
+export default function ResourceDetailPage({ params }: ResourceDetailPageProps) {
   const { id } = params;
 
   const resource = PlaceHolderImages.find((img) => img.id === id);
