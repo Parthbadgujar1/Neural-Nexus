@@ -20,60 +20,43 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { moodQuestions, type MoodQuestion } from '@/lib/mood-questions';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-const questions = [
-  { id: 'q1', text: "Over the last 2 weeks, how often have you felt a lack of interest or pleasure in doing things?" },
-  { id: 'q2', text: "How often have you felt down, depressed, or hopeless?" },
-  { id: 'q3', text: "How often have you had trouble falling or staying asleep, or sleeping too much?" },
-  { id: 'q4', text: "How often have you felt tired or had little energy?" },
-  { id: 'q5', text: "How often have you had a poor appetite or been overeating?" },
-];
+// Dynamically create the Zod schema from the questions
+const formSchema = z.object(
+  moodQuestions.reduce((acc, q) => {
+    acc[q.id] = z.string({ required_error: 'Please select an option.' });
+    return acc;
+  }, {} as Record<string, z.ZodString>)
+);
 
-const options = [
-  { value: 0, label: "Not at all" },
-  { value: 1, label: "Several days" },
-  { value: 2, label: "More than half the days" },
-  { value: 3, label: "Nearly every day" },
-  { value: 4, label: "Every single day" }
-];
-
-const FormSchema = z.object({
-  q1: z.string(),
-  q2: z.string(),
-  q3: z.string(),
-  q4: z.string(),
-  q5: z.string(),
-});
-
-type FormValues = z.infer<typeof FormSchema>;
+type FormValues = z.infer<typeof formSchema>;
 
 export default function CheckInPage() {
   const [analysisResult, setAnalysisResult] = useState<AnalyzeMoodOutput | null>(null);
   const [loading, setLoading] = useState(false);
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(FormSchema),
-    defaultValues: {
-      q1: "0", q2: "0", q3: "0", q4: "0", q5: "0",
-    },
+    resolver: zodResolver(formSchema),
+    defaultValues: moodQuestions.reduce((acc, q) => {
+      acc[q.id as keyof FormValues] = q.options[0].value.toString();
+      return acc;
+    }, {} as FormValues),
   });
 
   const onSubmit = async (data: FormValues) => {
     setLoading(true);
     setAnalysisResult(null);
 
-    const answers = {
-      q1: parseInt(data.q1, 10),
-      q2: parseInt(data.q2, 10),
-      q3: parseInt(data.q3, 10),
-      q4: parseInt(data.q4, 10),
-      q5: parseInt(data.q5, 10),
-    };
+    const answers = Object.entries(data).reduce((acc, [key, value]) => {
+      acc[key] = parseInt(value, 10);
+      return acc;
+    }, {} as Record<string, number>);
 
     try {
       const result = await analyzeMood({ answers });
@@ -113,8 +96,8 @@ export default function CheckInPage() {
             <h3 className="font-semibold">Triage Level: <span className={`capitalize ${getTriageColor(analysisResult.triage)}`}>{analysisResult.triage}</span></h3>
           </div>
           <div>
-            <h3 className="font-semibold">Summary:</h3>
-            <p className="text-muted-foreground">{analysisResult.summary}</p>
+            <h3 className="font-semibold">Summary & Recommendations:</h3>
+            <p className="text-muted-foreground whitespace-pre-line">{analysisResult.summary}</p>
           </div>
           <p className="text-sm text-muted-foreground pt-4">
             Remember, this is not a diagnosis. It's a tool to help you understand your feelings. If you are in crisis, please seek immediate help.
@@ -130,29 +113,29 @@ export default function CheckInPage() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Quick Check-in</CardTitle>
+        <CardTitle>Mental Wellness Check-in</CardTitle>
         <CardDescription>
-          Answer a few questions to reflect on your well-being.
+          Take a moment to reflect on your well-being. Your answers are private.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            {questions.map((q) => (
+            {moodQuestions.map((q) => (
               <FormField
                 key={q.id}
                 control={form.control}
                 name={q.id as keyof FormValues}
                 render={({ field }) => (
                   <FormItem className="space-y-3">
-                    <FormLabel>{q.text}</FormLabel>
+                    <FormLabel className="text-base">{q.text}</FormLabel>
                     <FormControl>
                       <RadioGroup
                         onValueChange={field.onChange}
-                        defaultValue={field.value.toString()}
+                        defaultValue={field.value}
                         className="flex flex-col space-y-1"
                       >
-                        {options.map(opt => (
+                        {q.options.map(opt => (
                           <FormItem key={opt.value} className="flex items-center space-x-3 space-y-0">
                             <FormControl>
                               <RadioGroupItem value={opt.value.toString()} />
