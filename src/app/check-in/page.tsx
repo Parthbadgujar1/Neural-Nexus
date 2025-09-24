@@ -55,7 +55,8 @@ export default function CheckInPage() {
     setSubmittedAnswers(data);
 
     const answers = Object.entries(data).reduce((acc, [key, value]) => {
-      acc[key] = parseInt(value, 10);
+      const parsedValue = parseInt(value, 10);
+      acc[key] = isNaN(parsedValue) ? 0 : parsedValue;
       return acc;
     }, {} as Record<string, number>);
 
