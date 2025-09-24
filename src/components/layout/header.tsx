@@ -1,3 +1,4 @@
+// src/components/layout/header.tsx
 'use client';
 
 import {
@@ -12,10 +13,16 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LogOut, Settings, User } from 'lucide-react';
 import { SidebarTrigger } from '../ui/sidebar';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { PlaceHolderImages, type ImagePlaceholder } from '@/lib/placeholder-images';
+import { useEffect, useState } from 'react';
 
 export default function AppHeader() {
-  const userAvatar = PlaceHolderImages.find((img) => img.id === 'user-avatar');
+  const [userAvatar, setUserAvatar] = useState<ImagePlaceholder | undefined>();
+
+  useEffect(() => {
+    setUserAvatar(PlaceHolderImages.find((img) => img.id === 'user-avatar'));
+  }, []);
+
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
       <div className="flex items-center gap-2">
