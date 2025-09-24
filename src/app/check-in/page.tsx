@@ -172,7 +172,7 @@ export default function CheckInPage() {
                 name={q.id as keyof FormValues}
                 render={({ field }) => (
                   <FormItem 
-                    className="space-y-4 rounded-lg border p-6 animate-in fade-in-50 slide-in-from-bottom-10 duration-700"
+                    className="space-y-4 rounded-lg border p-6 animate-in fade-in-50 slide-in-from-bottom-5 duration-700"
                     style={{ animationDelay: `${index * 100}ms`, animationFillMode: 'backwards' }}
                   >
                     <FormLabel className="text-base">{q.text}</FormLabel>

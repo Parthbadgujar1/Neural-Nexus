@@ -127,7 +127,7 @@ export default function ChatbotPage() {
             <div
               key={index}
               className={cn(
-                'flex items-start gap-3',
+                'flex items-start gap-3 animate-in fade-in-50 duration-500',
                 message.role === 'user' ? 'justify-end' : 'justify-start'
               )}
             >
