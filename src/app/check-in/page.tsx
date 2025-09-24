@@ -172,8 +172,8 @@ export default function CheckInPage() {
                 name={q.id as keyof FormValues}
                 render={({ field }) => (
                   <FormItem 
-                    className="space-y-4 rounded-lg border p-6 animate-in fade-in-50 slide-in-from-bottom-5 duration-500"
-                    style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'backwards' }}
+                    className="space-y-4 rounded-lg border p-6 animate-in fade-in-50 slide-in-from-bottom-10 duration-700"
+                    style={{ animationDelay: `${index * 100}ms`, animationFillMode: 'backwards' }}
                   >
                     <FormLabel className="text-base">{q.text}</FormLabel>
                     <FormControl>
@@ -189,7 +189,7 @@ export default function CheckInPage() {
                             </FormControl>
                             <FormLabel 
                                 htmlFor={`${q.id}-${opt.value}`}
-                                className="flex-1 cursor-pointer rounded-md border-2 border-muted bg-popover p-4 font-normal hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                                className="flex-1 cursor-pointer rounded-md border-2 border-muted bg-popover p-4 font-normal transition-all hover:scale-105 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:scale-105 peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
                             >
                               {opt.label}
                             </FormLabel>
