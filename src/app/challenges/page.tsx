@@ -68,7 +68,9 @@ export default function ChallengesPage() {
             {dailyChallenges.map((challenge) => (
               <div
                 key={challenge.id}
-                className="flex items-center space-x-4 rounded-md border p-4"
+                className={`flex items-center space-x-4 rounded-md border p-4 transition-all duration-300 ${
+                  completed[challenge.id] ? 'bg-accent' : 'bg-transparent'
+                }`}
               >
                 <Checkbox
                   id={challenge.id}
@@ -78,7 +80,7 @@ export default function ChallengesPage() {
                 />
                 <label
                   htmlFor={challenge.id}
-                  className={`flex-1 text-sm font-medium leading-none ${
+                  className={`flex-1 text-sm font-medium leading-none transition-all duration-300 ${
                     completed[challenge.id] ? 'text-muted-foreground line-through' : ''
                   }`}
                 >
