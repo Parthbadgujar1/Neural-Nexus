@@ -22,11 +22,12 @@ import {
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { moodQuestions, type MoodQuestion } from '@/lib/mood-questions';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { cn } from '@/lib/utils';
 
 // Dynamically create the Zod schema from the questions
 const formSchema = z.object(
@@ -72,15 +73,15 @@ export default function CheckInPage() {
     }
   };
 
-  const getTriageColor = (triage: string) => {
+  const getTriageClasses = (triage: string) => {
     switch (triage) {
       case 'high':
       case 'crisis':
-        return 'text-destructive';
+        return 'bg-destructive/10 border-destructive text-destructive';
       case 'moderate':
-        return 'text-yellow-600';
+        return 'bg-yellow-400/10 border-yellow-500 text-yellow-600';
       default:
-        return 'text-green-600';
+        return 'bg-green-400/10 border-green-500 text-green-600';
     }
   }
 
@@ -90,33 +91,49 @@ export default function CheckInPage() {
     form.reset();
   }
 
+  if (loading) {
+    return (
+        <Card className="flex flex-col items-center justify-center p-8 text-center">
+            <CardHeader>
+                <CardTitle>Analyzing your reflection...</CardTitle>
+                <CardDescription>Our AI is carefully considering your responses.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Loader2 className="h-12 w-12 animate-spin text-primary" />
+            </CardContent>
+        </Card>
+    )
+  }
+
   if (analysisResult) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Your Reflection Summary</CardTitle>
-          <CardDescription>Thank you for taking the time to reflect.</CardDescription>
+      <Card className="animate-in fade-in-50 duration-500">
+        <CardHeader className="text-center">
+          <CardTitle className="text-3xl">Your Reflection Summary</CardTitle>
+          <CardDescription>Thank you for taking the time to connect with yourself.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <h3 className="font-semibold">Triage Level: <span className={`capitalize ${getTriageColor(analysisResult.triage)}`}>{analysisResult.triage}</span></h3>
+        <CardContent className="space-y-6">
+          <div className={cn("rounded-lg border p-4 text-center", getTriageClasses(analysisResult.triage))}>
+            <p className="text-sm font-semibold uppercase tracking-wider">Wellness Snapshot</p>
+            <p className={`text-2xl font-bold capitalize`}>{analysisResult.triage}</p>
           </div>
-          <div>
-            <h3 className="font-semibold">Summary & Recommendations:</h3>
-            <div className="text-muted-foreground whitespace-pre-line prose" dangerouslySetInnerHTML={{ __html: analysisResult.summary.replace(/\n/g, '<br />') }} />
+          
+          <div className="space-y-2 rounded-lg border bg-card p-4">
+            <h3 className="font-semibold flex items-center gap-2"><Sparkles className="text-primary"/> Insights & Suggestions</h3>
+            <div className="text-muted-foreground whitespace-pre-line prose-sm prose-p:my-2 prose-ul:my-2" dangerouslySetInnerHTML={{ __html: analysisResult.summary.replace(/\n/g, '<br />') }} />
           </div>
 
           {submittedAnswers && (
-            <Accordion type="single" collapsible className="w-full">
-              <AccordionItem value="item-1">
-                <AccordionTrigger>View Your Answers</AccordionTrigger>
+            <Accordion type="single" collapsible className="w-full rounded-lg border px-4">
+              <AccordionItem value="item-1" className="border-b-0">
+                <AccordionTrigger className="py-4 hover:no-underline">View Your Answers</AccordionTrigger>
                 <AccordionContent>
-                  <ul className="space-y-4 mt-2">
+                  <ul className="space-y-4 pt-2">
                     {moodQuestions.map((q) => (
-                      <li key={q.id}>
-                        <p className="font-semibold">{q.text}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {q.options.find(opt => opt.value.toString() === submittedAnswers[q.id])?.label || 'No answer'}
+                      <li key={q.id} className="border-t pt-4">
+                        <p className="font-semibold text-sm">{q.text}</p>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          &rarr; {q.options.find(opt => opt.value.toString() === submittedAnswers[q.id])?.label || 'No answer'}
                         </p>
                       </li>
                     ))}
@@ -126,11 +143,11 @@ export default function CheckInPage() {
             </Accordion>
           )}
 
-          <p className="text-sm text-muted-foreground pt-4">
-            Remember, this is not a diagnosis. It's a tool to help you understand your feelings. If you are in crisis, please seek immediate help.
+          <p className="text-xs text-muted-foreground text-center pt-4">
+            Remember, this is not a diagnosis. It's a tool for self-awareness. If you are in crisis, please seek immediate help.
           </p>
         </CardContent>
-        <CardFooter>
+        <CardFooter className="justify-center">
           <Button onClick={handleRestart}>Take Again</Button>
         </CardFooter>
       </Card>
@@ -147,27 +164,35 @@ export default function CheckInPage() {
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            {moodQuestions.map((q) => (
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            {moodQuestions.map((q, index) => (
               <FormField
                 key={q.id}
                 control={form.control}
                 name={q.id as keyof FormValues}
                 render={({ field }) => (
-                  <FormItem className="space-y-3">
+                  <FormItem 
+                    className="space-y-4 rounded-lg border p-6 animate-in fade-in-50 slide-in-from-bottom-5 duration-500"
+                    style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'backwards' }}
+                  >
                     <FormLabel className="text-base">{q.text}</FormLabel>
                     <FormControl>
                       <RadioGroup
                         onValueChange={field.onChange}
                         value={field.value}
-                        className="flex flex-col space-y-1"
+                        className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2"
                       >
                         {q.options.map(opt => (
-                          <FormItem key={opt.value} className="flex items-center space-x-3 space-y-0">
+                          <FormItem key={opt.value} className="flex items-center">
                             <FormControl>
-                              <RadioGroupItem value={opt.value.toString()} />
+                                <RadioGroupItem value={opt.value.toString()} id={`${q.id}-${opt.value}`} className="peer sr-only"/>
                             </FormControl>
-                            <FormLabel className="font-normal">{opt.label}</FormLabel>
+                            <FormLabel 
+                                htmlFor={`${q.id}-${opt.value}`}
+                                className="flex-1 cursor-pointer rounded-md border-2 border-muted bg-popover p-4 font-normal hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                            >
+                              {opt.label}
+                            </FormLabel>
                           </FormItem>
                         ))}
                       </RadioGroup>
@@ -177,10 +202,12 @@ export default function CheckInPage() {
                 )}
               />
             ))}
-            <Button type="submit" disabled={loading}>
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              See My Summary
-            </Button>
+            <div className="pt-4">
+                <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={loading}>
+                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                See My Summary
+                </Button>
+            </div>
           </form>
         </Form>
       </CardContent>
