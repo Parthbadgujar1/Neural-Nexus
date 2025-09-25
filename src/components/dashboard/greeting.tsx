@@ -11,37 +11,40 @@ export default function Greeting() {
 
   useEffect(() => {
     setIsMounted(true);
-    const getGreeting = () => {
-      const hours = new Date().getHours();
-      if (hours < 12) return t('goodMorning');
-      if (hours < 18) return t('goodAfternoon');
-      return t('goodEvening');
-    };
-    setGreeting(getGreeting());
-    const storedName = localStorage.getItem('userName');
-    if(storedName) {
-      setDisplayName(storedName.split(' ')[0]);
-    } else {
-      setDisplayName(t('there'));
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
+  
   useEffect(() => {
-    const handleStorageChange = () => {
+    if (isMounted) {
+      const getGreeting = () => {
+        const hours = new Date().getHours();
+        if (hours < 12) return t('goodMorning');
+        if (hours < 18) return t('goodAfternoon');
+        return t('goodEvening');
+      };
+      setGreeting(getGreeting());
       const storedName = localStorage.getItem('userName');
-      if (storedName) {
+      if(storedName) {
         setDisplayName(storedName.split(' ')[0]);
       } else {
         setDisplayName(t('there'));
       }
-    };
 
-    window.addEventListener('storage', handleStorageChange);
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-    };
-  }, [t]);
+      const handleStorageChange = () => {
+        const storedName = localStorage.getItem('userName');
+        if (storedName) {
+          setDisplayName(storedName.split(' ')[0]);
+        } else {
+          setDisplayName(t('there'));
+        }
+      };
+
+      window.addEventListener('storage', handleStorageChange);
+      return () => {
+        window.removeEventListener('storage', handleStorageChange);
+      };
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMounted]);
   
   if (!isMounted || !greeting) {
     return (

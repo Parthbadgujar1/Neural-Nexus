@@ -9,8 +9,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Languages } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { usePathname, useRouter } from 'next-intl/client';
-import { useState, useTransition } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useTransition } from 'react';
 
 export default function LanguageSwitcher() {
   const t = useTranslations('LanguageSwitcher');
