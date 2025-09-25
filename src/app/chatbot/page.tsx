@@ -1,3 +1,4 @@
+
 // src/app/chatbot/page.tsx
 'use client';
 
@@ -95,11 +96,15 @@ export default function ChatbotPage() {
         content: response.enhancedResponse,
       };
       setMessages((prev) => [...prev, assistantMessage]);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error enhancing conversation:', error);
+      let content = "I'm having trouble connecting right now. Please try again later.";
+      if (error.message && error.message.includes('429 Too Many Requests')) {
+        content = "I'm experiencing a high volume of requests right now. Please try again in a little while.";
+      }
       const errorMessage: Message = {
         role: 'assistant',
-        content: "I'm having trouble connecting right now. Please try again later.",
+        content,
       };
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
