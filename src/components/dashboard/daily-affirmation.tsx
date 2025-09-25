@@ -1,6 +1,5 @@
 // src/components/dashboard/daily-affirmation.tsx
 'use client';
-import { generateDailyMotivationalLine } from '@/ai/flows/generate-daily-motivational-lines';
 import {
   Card,
   CardContent,
@@ -23,38 +22,24 @@ const getRandomFallback = () => {
 export default function DailyAffirmation() {
   const [affirmation, setAffirmation] = useState('');
   const [loading, setLoading] = useState(true);
-  const [isFallback, setIsFallback] = useState(false);
 
   const fetchAffirmation = useCallback(() => {
     setLoading(true);
-    setIsFallback(false);
-    generateDailyMotivationalLine({
-      mood: 'neutral',
-      userName: 'friend',
-    })
-      .then((res) => {
-        setAffirmation(res.motivationalLine);
-      })
-      .catch((err: any) => {
-        console.error('Error generating affirmation, using fallback:', err);
-        setAffirmation(getRandomFallback());
-        setIsFallback(true);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
+    // Always use the fallback affirmations
+    setAffirmation(getRandomFallback());
+    setLoading(false);
   }, []);
 
   useEffect(() => {
-    fetchAffirmation();
+    // Simulate fetching on mount
+    const timer = setTimeout(() => {
+        fetchAffirmation();
+    }, 500);
+    return () => clearTimeout(timer);
   }, [fetchAffirmation]);
 
   const handleRefresh = () => {
-    if (isFallback) {
-      setAffirmation(getRandomFallback());
-    } else {
-      fetchAffirmation();
-    }
+    fetchAffirmation();
   }
 
   return (
