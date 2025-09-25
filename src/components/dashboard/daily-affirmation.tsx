@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, AlertCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 function AffirmationSkeleton() {
@@ -17,14 +17,25 @@ function AffirmationSkeleton() {
 export default function DailyAffirmation() {
   const [affirmation, setAffirmation] = useState('');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
+    setLoading(true);
+    setError('');
     generateDailyMotivationalLine({
       mood: 'neutral',
       userName: 'friend',
     })
       .then((res) => {
         setAffirmation(res.motivationalLine);
+      })
+      .catch((err: any) => {
+        console.error('Error generating affirmation:', err);
+        if (err.message && err.message.includes('429')) {
+          setError("The affirmation service is currently busy. Please try again in a moment.");
+        } else {
+          setError("Could not load an affirmation right now.");
+        }
       })
       .finally(() => {
         setLoading(false);
@@ -42,6 +53,11 @@ export default function DailyAffirmation() {
       <CardContent className="flex flex-grow items-center justify-center">
         {loading ? (
           <AffirmationSkeleton />
+        ) : error ? (
+            <div className="text-center text-destructive flex flex-col items-center gap-2">
+                <AlertCircle className="h-6 w-6" />
+                <p className="text-sm">{error}</p>
+            </div>
         ) : (
           <p className="text-lg italic">&ldquo;{affirmation}&rdquo;</p>
         )}
