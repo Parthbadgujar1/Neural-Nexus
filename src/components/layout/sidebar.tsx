@@ -3,6 +3,7 @@
 
 import {
   Bot,
+  BrainCircuit,
   Calendar,
   ClipboardList,
   Home,
@@ -74,7 +75,7 @@ export default function AppSidebar() {
     <div className="flex h-full flex-col">
       <SidebarHeader>
         <div className="flex items-center gap-2 p-2">
-          <LifeBuoy className="h-8 w-8 text-primary" />
+          <BrainCircuit className="h-8 w-8 text-primary" />
           <span className="text-xl font-bold">Neural Nexus</span>
         </div>
       </SidebarHeader>
