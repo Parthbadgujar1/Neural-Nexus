@@ -5,8 +5,10 @@ import { useEffect, useState } from 'react';
 export default function Greeting() {
   const [greeting, setGreeting] = useState('');
   const [displayName, setDisplayName] = useState('there');
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
     const getGreeting = () => {
       const hours = new Date().getHours();
       if (hours < 12) return 'Good Morning';
@@ -36,7 +38,7 @@ export default function Greeting() {
     };
   }, []);
   
-  if (!greeting) {
+  if (!isMounted || !greeting) {
     return (
         <div>
             <div className="h-9 w-64 animate-pulse rounded-md bg-muted"></div>
