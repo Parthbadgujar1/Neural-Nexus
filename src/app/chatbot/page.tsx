@@ -35,24 +35,12 @@ export default function ChatbotPage() {
     return name.split(' ').map(n => n[0]).join('').toUpperCase();
   }
 
-
   useEffect(() => {
-    // Continuously scroll to the bottom to handle large messages
-    const scrollObserver = new MutationObserver(() => {
-      if (scrollRef.current) {
-        scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-      }
-    });
-
+    // Scroll to the bottom every time messages or loading state changes
     if (scrollRef.current) {
-      scrollObserver.observe(scrollRef.current, {
-        childList: true,
-        subtree: true,
-      });
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-
-    return () => scrollObserver.disconnect();
-  }, []);
+  }, [messages, loading]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
