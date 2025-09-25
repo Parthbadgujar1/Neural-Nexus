@@ -12,7 +12,7 @@ import AppHeader from '@/components/layout/header';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Mind Bloom',
+  title: 'Neural Nexus',
   description: 'Your safe space for mental wellness.',
 };
 
