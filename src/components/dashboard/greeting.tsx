@@ -1,12 +1,10 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 export default function Greeting() {
-  const t = useTranslations('Greeting');
   const [greeting, setGreeting] = useState('');
-  const [displayName, setDisplayName] = useState(t('there'));
+  const [displayName, setDisplayName] = useState('there');
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -17,16 +15,16 @@ export default function Greeting() {
     if (isMounted) {
       const getGreeting = () => {
         const hours = new Date().getHours();
-        if (hours < 12) return t('goodMorning');
-        if (hours < 18) return t('goodAfternoon');
-        return t('goodEvening');
+        if (hours < 12) return 'Good Morning';
+        if (hours < 18) return 'Good Afternoon';
+        return 'Good Evening';
       };
       setGreeting(getGreeting());
       const storedName = localStorage.getItem('userName');
       if(storedName) {
         setDisplayName(storedName.split(' ')[0]);
       } else {
-        setDisplayName(t('there'));
+        setDisplayName('there');
       }
 
       const handleStorageChange = () => {
@@ -34,7 +32,7 @@ export default function Greeting() {
         if (storedName) {
           setDisplayName(storedName.split(' ')[0]);
         } else {
-          setDisplayName(t('there'));
+          setDisplayName('there');
         }
       };
 
@@ -59,7 +57,7 @@ export default function Greeting() {
     <div>
       <h1 className="text-3xl font-bold tracking-tight">{greeting}, {displayName}!</h1>
       <p className="text-muted-foreground">
-        {t('subtitle')}
+        Here's a look at your wellness space for today.
       </p>
     </div>
   );

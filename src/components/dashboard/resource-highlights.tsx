@@ -14,10 +14,8 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { useTranslations } from 'next-intl';
 
 export default function ResourceHighlights() {
-  const t = useTranslations('ResourceHighlights');
   const videos: ImagePlaceholder[] = PlaceHolderImages.filter((img) =>
     img.id.startsWith('video-')
   ).slice(0, 3);
@@ -27,14 +25,14 @@ export default function ResourceHighlights() {
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle>{t('title')}</CardTitle>
+            <CardTitle>Resource Center</CardTitle>
             <CardDescription>
-              {t('description')}
+              Explore videos for motivation and a good laugh.
             </CardDescription>
           </div>
           <Button variant="outline" asChild>
             <Link href="/resources">
-              {t('button')} <ArrowRight className="ml-2 h-4 w-4" />
+              See All <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
         </div>

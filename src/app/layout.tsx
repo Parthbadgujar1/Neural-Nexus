@@ -1,6 +1,15 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarInset,
+  SidebarProvider,
+} from '@/components/ui/sidebar';
+import AppSidebar from '@/components/layout/sidebar';
+import AppHeader from '@/components/layout/header';
+import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
   title: 'Neural Nexus',
@@ -29,7 +38,18 @@ export default function RootLayout({
           'font-body'
         )}
       >
-        {children}
+        <SidebarProvider>
+          <Sidebar>
+            <SidebarContent>
+              <AppSidebar />
+            </SidebarContent>
+          </Sidebar>
+          <SidebarInset>
+            <AppHeader />
+            <main className="p-4 lg:p-6">{children}</main>
+          </SidebarInset>
+        </SidebarProvider>
+        <Toaster />
       </body>
     </html>
   );
