@@ -99,8 +99,8 @@ export default function ChatbotPage() {
     } catch (error: any) {
       console.error('Error enhancing conversation:', error);
       let content = "I'm having trouble connecting right now. Please try again later.";
-      if (error.message && error.message.includes('429 Too Many Requests')) {
-        content = "I'm experiencing a high volume of requests right now. Please try again in a little while.";
+      if (error.message && (error.message.includes('429') || error.message.includes('Too Many Requests'))) {
+        content = "It looks like we've hit the daily limit for requests. Please check your API key and plan, or try again tomorrow.";
       }
       const errorMessage: Message = {
         role: 'assistant',
