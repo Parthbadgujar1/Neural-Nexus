@@ -1,4 +1,6 @@
 // src/components/dashboard/resource-highlights.tsx
+'use client';
+
 import {
   Card,
   CardContent,

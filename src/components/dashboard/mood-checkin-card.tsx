@@ -1,3 +1,6 @@
+// src/components/dashboard/mood-checkin-card.tsx
+'use client';
+
 import { Button } from '@/components/ui/button';
 import {
   Card,
