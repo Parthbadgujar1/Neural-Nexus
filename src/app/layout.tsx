@@ -1,17 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarInset,
-  SidebarProvider,
-} from '@/components/ui/sidebar';
-import AppSidebar from '@/components/layout/sidebar';
-import AppHeader from '@/components/layout/header';
-import { Toaster } from '@/components/ui/toaster';
-import {NextIntlClientProvider} from 'next-intl';
-import {getMessages} from 'next-intl/server';
 
 export const metadata: Metadata = {
   title: 'Neural Nexus',
@@ -20,13 +9,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-  params: {locale}
 }: Readonly<{
   children: React.ReactNode;
-  params: {locale: string};
 }>) {
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -42,18 +29,7 @@ export default function RootLayout({
           'font-body'
         )}
       >
-        <SidebarProvider>
-          <Sidebar>
-            <SidebarContent>
-              <AppSidebar />
-            </SidebarContent>
-          </Sidebar>
-          <SidebarInset>
-            <AppHeader />
-            <main className="p-4 lg:p-6">{children}</main>
-          </SidebarInset>
-        </SidebarProvider>
-        <Toaster />
+        {children}
       </body>
     </html>
   );

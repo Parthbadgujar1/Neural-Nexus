@@ -1,4 +1,4 @@
-// src/app/page.tsx
+// src/app/[locale]/page.tsx
 import DailyAffirmation from '@/components/dashboard/daily-affirmation';
 import Greeting from '@/components/dashboard/greeting';
 import MoodCheckinCard from '@/components/dashboard/mood-checkin-card';
