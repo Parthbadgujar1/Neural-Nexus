@@ -7,21 +7,27 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Sparkles, AlertCircle } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Sparkles, RefreshCw } from 'lucide-react';
+import { useEffect, useState, useCallback } from 'react';
+import { fallbackAffirmations } from '@/lib/fallback-affirmations';
+import { Button } from '../ui/button';
 
 function AffirmationSkeleton() {
   return <div className="h-8 w-full animate-pulse rounded-md bg-muted"></div>;
 }
 
+const getRandomFallback = () => {
+    return fallbackAffirmations[Math.floor(Math.random() * fallbackAffirmations.length)];
+}
+
 export default function DailyAffirmation() {
   const [affirmation, setAffirmation] = useState('');
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [isFallback, setIsFallback] = useState(false);
 
-  useEffect(() => {
+  const fetchAffirmation = useCallback(() => {
     setLoading(true);
-    setError('');
+    setIsFallback(false);
     generateDailyMotivationalLine({
       mood: 'neutral',
       userName: 'friend',
@@ -30,36 +36,45 @@ export default function DailyAffirmation() {
         setAffirmation(res.motivationalLine);
       })
       .catch((err: any) => {
-        console.error('Error generating affirmation:', err);
-        if (err.message && err.message.includes('429')) {
-          setError("The affirmation service is currently busy. Please try again in a moment.");
-        } else {
-          setError("Could not load an affirmation right now.");
-        }
+        console.error('Error generating affirmation, using fallback:', err);
+        setAffirmation(getRandomFallback());
+        setIsFallback(true);
       })
       .finally(() => {
         setLoading(false);
       });
   }, []);
 
+  useEffect(() => {
+    fetchAffirmation();
+  }, [fetchAffirmation]);
+
+  const handleRefresh = () => {
+    if (isFallback) {
+      setAffirmation(getRandomFallback());
+    } else {
+      fetchAffirmation();
+    }
+  }
+
   return (
     <Card className="flex flex-col">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Sparkles className="text-primary" />
-          <span>Today's Affirmation</span>
-        </CardTitle>
+        <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2">
+            <Sparkles className="text-primary" />
+            <span>Today's Affirmation</span>
+            </CardTitle>
+            <Button variant="ghost" size="icon" onClick={handleRefresh} disabled={loading} aria-label="Refresh affirmation">
+                <RefreshCw className="h-4 w-4" />
+            </Button>
+        </div>
       </CardHeader>
       <CardContent className="flex flex-grow items-center justify-center">
         {loading ? (
           <AffirmationSkeleton />
-        ) : error ? (
-            <div className="text-center text-destructive flex flex-col items-center gap-2">
-                <AlertCircle className="h-6 w-6" />
-                <p className="text-sm">{error}</p>
-            </div>
         ) : (
-          <p className="text-lg italic">&ldquo;{affirmation}&rdquo;</p>
+          <p className="text-lg italic text-center">&ldquo;{affirmation}&rdquo;</p>
         )}
       </CardContent>
     </Card>
