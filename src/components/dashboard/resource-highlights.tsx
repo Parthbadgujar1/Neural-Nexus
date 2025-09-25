@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Skeleton } from '../ui/skeleton';
+import { useTranslations } from 'next-intl';
 
 function ResourceSkeleton() {
     return (
@@ -28,6 +29,7 @@ function ResourceSkeleton() {
 }
 
 export default function ResourceHighlights() {
+  const t = useTranslations('ResourceHighlights');
   const [videos, setVideos] = useState<ImagePlaceholder[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -44,14 +46,14 @@ export default function ResourceHighlights() {
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle>Resource Center</CardTitle>
+            <CardTitle>{t('title')}</CardTitle>
             <CardDescription>
-              Explore videos for motivation and a good laugh.
+              {t('description')}
             </CardDescription>
           </div>
           <Button variant="outline" asChild>
             <Link href="/resources">
-              See All <ArrowRight className="ml-2 h-4 w-4" />
+              {t('button')} <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
         </div>

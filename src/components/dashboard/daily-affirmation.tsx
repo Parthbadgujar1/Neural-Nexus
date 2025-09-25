@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { useTranslations } from 'next-intl';
 import { Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -15,6 +16,7 @@ function AffirmationSkeleton() {
 }
 
 export default function DailyAffirmation() {
+  const t = useTranslations('DailyAffirmation');
   const [affirmation, setAffirmation] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -36,7 +38,7 @@ export default function DailyAffirmation() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Sparkles className="text-primary" />
-          <span>Today's Affirmation</span>
+          <span>{t('title')}</span>
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-grow items-center justify-center">

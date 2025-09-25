@@ -1,25 +1,30 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 export default function Greeting() {
+  const t = useTranslations('Greeting');
   const [greeting, setGreeting] = useState('');
-  const [displayName, setDisplayName] = useState('there');
+  const [displayName, setDisplayName] = useState(t('there'));
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
     const getGreeting = () => {
       const hours = new Date().getHours();
-      if (hours < 12) return 'Good Morning';
-      if (hours < 18) return 'Good Afternoon';
-      return 'Good Evening';
+      if (hours < 12) return t('goodMorning');
+      if (hours < 18) return t('goodAfternoon');
+      return t('goodEvening');
     };
     setGreeting(getGreeting());
     const storedName = localStorage.getItem('userName');
     if(storedName) {
       setDisplayName(storedName.split(' ')[0]);
+    } else {
+      setDisplayName(t('there'));
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -28,7 +33,7 @@ export default function Greeting() {
       if (storedName) {
         setDisplayName(storedName.split(' ')[0]);
       } else {
-        setDisplayName('there');
+        setDisplayName(t('there'));
       }
     };
 
@@ -36,7 +41,7 @@ export default function Greeting() {
     return () => {
       window.removeEventListener('storage', handleStorageChange);
     };
-  }, []);
+  }, [t]);
   
   if (!isMounted || !greeting) {
     return (
@@ -51,7 +56,7 @@ export default function Greeting() {
     <div>
       <h1 className="text-3xl font-bold tracking-tight">{greeting}, {displayName}!</h1>
       <p className="text-muted-foreground">
-        Here's a look at your wellness space for today.
+        {t('subtitle')}
       </p>
     </div>
   );

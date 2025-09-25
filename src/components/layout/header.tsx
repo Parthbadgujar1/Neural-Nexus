@@ -16,6 +16,7 @@ import { SidebarTrigger } from '../ui/sidebar';
 import { PlaceHolderImages, type ImagePlaceholder } from '@/lib/placeholder-images';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import LanguageSwitcher from './language-switcher';
 
 export default function AppHeader() {
   const [userAvatar, setUserAvatar] = useState<ImagePlaceholder | undefined>();
@@ -55,6 +56,8 @@ export default function AppHeader() {
         <SidebarTrigger className="md:hidden" />
         {/* Page Title can be dynamically set here */}
       </div>
+      <div className="flex items-center gap-4">
+        <LanguageSwitcher />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-9 w-9 rounded-full">
@@ -95,6 +98,7 @@ export default function AppHeader() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+      </div>
     </header>
   );
 }

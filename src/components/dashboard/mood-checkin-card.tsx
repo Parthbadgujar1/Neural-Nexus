@@ -6,22 +6,24 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { useTranslations } from 'next-intl';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 export default function MoodCheckinCard() {
+  const t = useTranslations('MoodCheckinCard');
   return (
     <Card>
       <CardHeader>
-        <CardTitle>How are you feeling?</CardTitle>
+        <CardTitle>{t('title')}</CardTitle>
         <CardDescription>
-          Take a moment to check in with yourself. It only takes a minute.
+          {t('description')}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Button asChild className="w-full sm:w-auto">
           <Link href="/check-in">
-            Start Daily Reflection <ArrowRight className="ml-2" />
+            {t('button')} <ArrowRight className="ml-2" />
           </Link>
         </Button>
       </CardContent>
