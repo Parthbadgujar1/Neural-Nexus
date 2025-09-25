@@ -10,15 +10,23 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { PlaceHolderImages, type ImagePlaceholder } from '@/lib/placeholder-images';
+import {
+  PlaceHolderImages,
+  type ImagePlaceholder,
+} from '@/lib/placeholder-images';
 import Image from 'next/image';
 import Link from 'next/link';
+import { NewsArticle, newsData } from '@/lib/news-data';
+import { ExternalLink } from 'lucide-react';
 
 function ResourceGrid({ resources }: { resources: ImagePlaceholder[] }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {resources.map((video) => (
-        <div key={video.id} className="group relative overflow-hidden rounded-lg">
+        <div
+          key={video.id}
+          className="group relative overflow-hidden rounded-lg"
+        >
           <Link href={`/resources/${video.id}`}>
             <Image
               src={video.imageUrl}
@@ -46,11 +54,55 @@ function ResourceGrid({ resources }: { resources: ImagePlaceholder[] }) {
   );
 }
 
+function NewsGrid({ articles }: { articles: NewsArticle[] }) {
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {articles.map((article) => (
+        <Card
+          key={article.id}
+          className="flex flex-col overflow-hidden transition-all hover:shadow-md"
+        >
+          <div className="relative aspect-video w-full">
+            <Image
+              src={article.imageUrl}
+              alt={article.title}
+              fill
+              className="object-cover"
+              data-ai-hint={article.imageHint}
+            />
+          </div>
+          <CardHeader>
+            <CardTitle>{article.title}</CardTitle>
+            <CardDescription>{article.source}</CardDescription>
+          </CardHeader>
+          <CardContent className="flex-grow">
+            <p className="text-sm text-muted-foreground">
+              {article.description}
+            </p>
+          </CardContent>
+          <CardContent>
+            <a
+              href={article.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center text-sm font-semibold text-primary hover:underline"
+            >
+              Read more <ExternalLink className="ml-1 h-4 w-4" />
+            </a>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
 export default function ResourcesPage() {
   const allVideos = PlaceHolderImages.filter((img) =>
     img.id.startsWith('video-')
   );
-  const motivationalVideos = allVideos.filter((v) => v.id.includes('motivation'));
+  const motivationalVideos = allVideos.filter((v) =>
+    v.id.includes('motivation')
+  );
   const funnyVideos = allVideos.filter((v) => v.id.includes('funny'));
 
   return (
@@ -59,15 +111,17 @@ export default function ResourcesPage() {
         <CardHeader>
           <CardTitle>Resource Center</CardTitle>
           <CardDescription>
-            Explore articles, videos, and tools to support your mental wellness journey.
+            Explore articles, videos, and tools to support your mental wellness
+            journey.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="all" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="all">All</TabsTrigger>
               <TabsTrigger value="motivation">Motivation</TabsTrigger>
               <TabsTrigger value="funny">Laugh Breaks</TabsTrigger>
+              <TabsTrigger value="news">Daily News</TabsTrigger>
             </TabsList>
             <TabsContent value="all" className="mt-4">
               <ResourceGrid resources={allVideos} />
@@ -77,6 +131,9 @@ export default function ResourcesPage() {
             </TabsContent>
             <TabsContent value="funny" className="mt-4">
               <ResourceGrid resources={funnyVideos} />
+            </TabsContent>
+            <TabsContent value="news" className="mt-4">
+              <NewsGrid articles={newsData} />
             </TabsContent>
           </Tabs>
         </CardContent>

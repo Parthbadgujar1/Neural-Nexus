@@ -27,7 +27,7 @@ export default function ResourceHighlights() {
           <div>
             <CardTitle>Resource Center</CardTitle>
             <CardDescription>
-              Explore videos for motivation and a good laugh.
+              Explore videos, news, and articles for motivation and knowledge.
             </CardDescription>
           </div>
           <Button variant="outline" asChild>
